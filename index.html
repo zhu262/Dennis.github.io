@@ -30,7 +30,6 @@
             neonPink: '#f15bb5',
             neonPurple: '#9b5de5',
             neonBlue: '#00bbf9',
-            neonGreen: '#38b000',
             neonRed: '#ff2a6d',
           },
         },
@@ -50,19 +49,14 @@
       padding-bottom: 88px;
       overflow-x: hidden;
     }
-    /* Subtle CRT Scanline Overlay */
     .crt-overlay {
       pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.22) 50%
-      );
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
       background-size: 100% 4px;
     }
-    /* Arcade Pixel Box Borders */
     .arcade-box {
       background: #121226;
       border: 2px solid #00f5d4;
@@ -83,7 +77,6 @@
       border: 2px solid #2e2e5e;
       box-shadow: 3px 3px 0px #000000;
     }
-    /* 3D Arcade Push Buttons */
     .btn-arcade {
       border: 2px solid #000;
       box-shadow: 0 4px 0 #000;
@@ -95,17 +88,12 @@
       transform: translateY(3px);
       box-shadow: 0 1px 0 #000;
     }
-    .btn-arcade:hover {
-      filter: brightness(1.08);
-    }
+    .btn-arcade:hover { filter: brightness(1.08); }
     @keyframes blink {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0.15; }
     }
-    .animate-blink {
-      animation: blink 1.1s infinite;
-    }
-    /* Hide scrollbar for horizontal pill lists */
+    .animate-blink { animation: blink 1.1s infinite; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -126,19 +114,17 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Sound Toggle -->
-          <button id="btn-sfx" onclick="toggleSfx()" class="btn-arcade bg-[#191936] text-[#fee440] border-[#fee440] px-2 py-1 font-pixel text-[9px]" title="切換 8-Bit 音效">
+          <button id="btn-sfx" onclick="toggleSfx()" class="btn-arcade bg-[#191936] text-[#fee440] border-[#fee440] px-2 py-1 font-pixel text-[9px]">
             SFX:ON
           </button>
-          <!-- Cloud Sync Status -->
-          <button id="btn-sync" onclick="openSyncModal()" class="btn-arcade bg-[#191936] text-[#00f5d4] border-[#00f5d4] px-2 py-1 font-pixel text-[9px] flex items-center gap-1">
-            <span id="cloud-dot" class="inline-block w-2 h-2 bg-amber-400"></span>
-            <span id="cloud-label">SYNC</span>
+          <!-- MEMORY CARD MODAL TRIGGER -->
+          <button onclick="openSaveModal()" class="btn-arcade bg-[#00f5d4] text-black px-2.5 py-1 font-pixel text-[9px] flex items-center gap-1">
+            <span>💾 SAVE/LOAD</span>
           </button>
         </div>
       </div>
 
-      <!-- XP & HP Bars -->
+      <!-- XP & Streak Bars -->
       <div class="grid grid-cols-12 gap-2 items-center mt-2">
         <div class="col-span-8 flex items-center gap-2">
           <span class="font-pixel text-[9px] text-[#fee440] shrink-0">EXP</span>
@@ -158,9 +144,8 @@
   <!-- MAIN CONTENT VIEWPORT -->
   <main class="max-w-3xl mx-auto px-3 pt-4 space-y-4">
 
-    <!-- ==================== VIEW 1: STAGE SELECT (HOME / PC 1-60) ==================== -->
+    <!-- ==================== VIEW 1: STAGE SELECT ==================== -->
     <section id="view-stages" class="space-y-4">
-      <!-- Continue / Resume Mission Banner -->
       <div class="arcade-box-gold p-3.5 relative">
         <div class="flex items-center justify-between mb-1.5">
           <span class="font-pixel text-[10px] text-[#fee440] animate-blink">▶ CONTINUE MISSION?</span>
@@ -175,16 +160,17 @@
           <button onclick="switchTab('flashcards')" class="btn-arcade bg-[#f15bb5] text-white font-pixel text-[10px] px-3 py-2">
             DUE CARDS (<span id="due-count-badge">0</span>)
           </button>
+          <button onclick="openSaveModal()" class="btn-arcade bg-[#191936] text-[#00f5d4] border-[#00f5d4] font-pixel text-[9px] px-3 py-2">
+            💾 雲端存/讀檔
+          </button>
         </div>
       </div>
 
-      <!-- 5 APE Topic Worlds Filter -->
       <div>
         <div class="font-pixel text-[10px] text-[#00f5d4] mb-2">SELECT WORLD (5 APE TOPICS)</div>
         <div id="topic-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <!-- Search & Status Filter -->
       <div class="flex flex-col sm:flex-row gap-2">
         <input
           id="pc-search"
@@ -201,11 +187,10 @@
         </select>
       </div>
 
-      <!-- PC List Container -->
       <div id="pc-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== VIEW 2: FLASHCARDS (SPACED REPETITION) ==================== -->
+    <!-- ==================== VIEW 2: FLASHCARDS ==================== -->
     <section id="view-flashcards" class="hidden space-y-4">
       <div class="arcade-box-pink p-3 flex items-center justify-between">
         <div>
@@ -218,7 +203,6 @@
         </div>
       </div>
 
-      <!-- Flashcard Arena -->
       <div id="fc-arena" class="arcade-box p-5 min-h-[270px] flex flex-col justify-between relative">
         <div>
           <div class="flex items-center justify-between gap-2 mb-3">
@@ -229,13 +213,11 @@
           <p id="fc-hint" class="text-xs text-slate-400">點擊下方按鈕揭曉 NSCA 官方定義與實務考點</p>
         </div>
 
-        <!-- Back Answer -->
         <div id="fc-back-box" class="hidden mt-4 pt-4 border-t-2 border-dashed border-[#2e2e5e] space-y-2.5">
           <div id="fc-back" class="text-sm sm:text-base text-slate-100 leading-relaxed"></div>
           <div id="fc-example" class="bg-black/60 border-l-4 border-[#fee440] p-2.5 text-xs text-[#fee440]"></div>
         </div>
 
-        <!-- Flip / Rating Controls -->
         <div class="mt-6">
           <button id="btn-fc-flip" onclick="flipFlashcard()" class="btn-arcade w-full bg-[#00f5d4] text-black font-pixel text-xs py-3">
             FLIP CARD · 翻開解析
@@ -258,19 +240,18 @@
         </div>
       </div>
 
-      <!-- Quick Term Index -->
       <div class="arcade-box-dim p-3">
         <div class="font-pixel text-[9px] text-slate-400 mb-2">QUICK JUMP (22 CORE TERMS)</div>
         <div id="fc-pills" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: BOSS BATTLE (SCENARIO QUIZ) ==================== -->
+    <!-- ==================== VIEW 3: BOSS BATTLE ==================== -->
     <section id="view-quiz" class="hidden space-y-4">
       <div class="arcade-box p-3.5 flex items-center justify-between">
         <div>
           <div class="font-pixel text-[10px] text-[#00f5d4]">BOSS BATTLE · NEP SCENARIO</div>
-          <div class="text-xs text-slate-300 mt-1">澳洲建築師實務兩難情境測驗（含錯題優先抽考）</div>
+          <div class="text-xs text-slate-300 mt-1">澳洲建築師實務兩難情境測驗</div>
         </div>
         <div class="text-right">
           <div class="font-pixel text-[10px] text-[#fee440]">SCORE</div>
@@ -285,10 +266,7 @@
         </div>
 
         <p id="quiz-question" class="text-sm sm:text-base font-bold text-white leading-relaxed"></p>
-
         <div id="quiz-options" class="space-y-2.5"></div>
-
-        <!-- Explanation Box -->
         <div id="quiz-feedback" class="hidden p-3.5 border-2 text-xs sm:text-sm leading-relaxed space-y-1.5"></div>
 
         <div class="flex justify-between items-center pt-2">
@@ -302,7 +280,7 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: STATUS & GLOSSARY ==================== -->
+    <!-- ==================== VIEW 4: STATUS ==================== -->
     <section id="view-stats" class="hidden space-y-4">
       <div class="arcade-box p-4 space-y-3">
         <div class="font-pixel text-xs text-[#00f5d4]">PLAYER STATUS · 備考戰力面板</div>
@@ -320,34 +298,17 @@
             <div class="text-[11px] text-slate-400 mt-1">模擬考勝率</div>
           </div>
         </div>
-
-        <!-- Topic Breakdown -->
         <div id="topic-breakdown" class="space-y-2 pt-2"></div>
       </div>
 
-      <!-- Cloud & Backup Panel -->
-      <div class="arcade-box-dim p-4 space-y-3">
-        <div class="font-pixel text-[10px] text-[#fee440]">SAVE DATA &amp; CLOUD SYNC</div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          目前使用 Firebase 雲端同步（專案 <code class="text-[#00f5d4]">dd2d-5705e</code>）。只要在任何手機或電腦瀏覽器使用相同的「玩家同步碼」，進度就會自動雙向同步。
-        </p>
-        <div class="flex gap-2">
-          <input id="sync-code-input" type="text" class="w-full bg-black border-2 border-[#00f5d4] px-3 py-2 text-sm font-mono text-[#00f5d4]" placeholder="輸入同步代碼，例如 dennis-ape" />
-          <button onclick="saveSyncCode()" class="btn-arcade bg-[#00f5d4] text-black font-pixel text-[9px] px-3 py-2 shrink-0">
-            LINK
-          </button>
+      <div class="arcade-box-gold p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-pixel text-[10px] text-[#fee440]">ARCADE MEMORY CARD</div>
+          <div class="text-xs text-slate-300 mt-1">開啟雲端記憶卡對話框，進行命名存檔上傳或點選歷史存檔載入</div>
         </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="forceCloudPull()" class="btn-arcade bg-[#191936] text-[#00f5d4] border-[#00f5d4] text-xs font-bold px-3 py-1.5">
-            ⬇ 從雲端強制讀取
-          </button>
-          <button onclick="exportJsonBackup()" class="btn-arcade bg-[#191936] text-slate-200 border-[#2e2e5e] text-xs font-bold px-3 py-1.5">
-            📋 複製 JSON 備份
-          </button>
-          <button onclick="importJsonBackup()" class="btn-arcade bg-[#191936] text-slate-200 border-[#2e2e5e] text-xs font-bold px-3 py-1.5">
-            📥 匯入 JSON
-          </button>
-        </div>
+        <button onclick="openSaveModal()" class="btn-arcade bg-[#fee440] text-black font-pixel text-[9px] px-3 py-2.5 shrink-0">
+          💾 OPEN
+        </button>
       </div>
     </section>
   </main>
@@ -369,12 +330,86 @@
       </button>
       <button onclick="switchTab('stats')" id="nav-stats" class="btn-arcade bg-[#191936] text-slate-300 py-2 px-1 text-center">
         <div class="font-pixel text-[9px]">STATUS</div>
-        <div class="text-[11px] font-bold mt-0.5">雲端/戰績</div>
+        <div class="text-[11px] font-bold mt-0.5">戰績面板</div>
       </button>
     </div>
   </nav>
 
-  <!-- PC DETAIL MODAL -->
+  <!-- ==================== MODAL 1: MEMORY CARD (UPLOAD SAVE / DOWNLOAD LOAD) ==================== -->
+  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="arcade-box-gold w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#2e2e5e] pb-3">
+        <div>
+          <div class="font-pixel text-xs text-[#fee440]">💾 MEMORY CARD SYSTEM</div>
+          <div class="text-xs text-slate-300 mt-1">上傳命名存檔 · 跨裝置選擇存檔下載還原</div>
+        </div>
+        <button onclick="closeSaveModal()" class="btn-arcade bg-[#ff2a6d] text-white font-pixel text-xs px-2.5 py-1.5">X</button>
+      </div>
+
+      <!-- Mode Switcher Tabs: UPLOAD vs DOWNLOAD -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="tab-save-upload" onclick="switchSaveMode('upload')" class="btn-arcade bg-[#fee440] text-black font-pixel text-[10px] py-2.5">
+          ⬆ 上傳存檔 (SAVE)
+        </button>
+        <button id="tab-save-download" onclick="switchSaveMode('download')" class="btn-arcade bg-[#191936] text-slate-300 font-pixel text-[10px] py-2.5">
+          ⬇ 下載讀檔 (LOAD)
+        </button>
+      </div>
+
+      <!-- PANEL A: UPLOAD SAVE -->
+      <div id="panel-save-upload" class="space-y-3">
+        <div class="bg-black/60 border border-[#fee440]/50 p-3 text-xs text-slate-200 space-y-1">
+          <div>目前本機進度：<span id="save-preview-summary" class="text-[#00f5d4] font-bold">0/60 PC 已破關</span></div>
+          <div class="text-slate-400">輸入一個好辨識的存檔名稱（重複名稱將會更新該存檔槽）</div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-pixel text-[9px] text-[#fee440]">SAVE FILE NAME (存檔名稱)</label>
+          <input
+            id="save-slot-name"
+            type="text"
+            placeholder="例如：dennis-slot1 或 1211-進度"
+            class="w-full bg-black border-2 border-[#fee440] focus:border-[#00f5d4] outline-none px-3 py-2.5 text-sm text-white font-mono"
+          />
+        </div>
+
+        <button onclick="uploadSaveSlot()" id="btn-do-upload" class="btn-arcade w-full bg-[#00f5d4] text-black font-pixel text-xs py-3">
+          ⬆ 確認上傳至雲端記憶卡
+        </button>
+      </div>
+
+      <!-- PANEL B: DOWNLOAD LOAD -->
+      <div id="panel-save-download" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <input
+            id="load-search-input"
+            type="text"
+            oninput="renderSaveSlotsList()"
+            placeholder="輸入存檔名稱篩選..."
+            class="w-full bg-black border-2 border-[#00f5d4] outline-none px-3 py-2 text-xs text-white"
+          />
+          <button onclick="fetchCloudSlots()" class="btn-arcade bg-[#191936] text-[#00f5d4] border-[#00f5d4] font-pixel text-[9px] px-2.5 py-2 shrink-0">
+            🔄 刷新
+          </button>
+        </div>
+
+        <div id="save-slots-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+          <div class="text-center text-xs text-slate-400 py-6">載入雲端記憶卡列表中...</div>
+        </div>
+      </div>
+
+      <!-- Local JSON Fallback -->
+      <div class="pt-3 border-t border-[#2e2e5e] flex justify-between items-center text-[11px] text-slate-400">
+        <span>離線備用工具：</span>
+        <div class="flex gap-2">
+          <button onclick="exportJsonBackup()" class="underline text-[#00f5d4]">複製 JSON</button>
+          <button onclick="importJsonBackup()" class="underline text-[#fee440]">貼上還原</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PC DETAIL MODAL ==================== -->
   <div id="pc-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="arcade-box w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4">
       <div class="flex items-start justify-between gap-3 border-b-2 border-[#2e2e5e] pb-3">
@@ -388,13 +423,11 @@
         <button onclick="closePCModal()" class="btn-arcade bg-[#ff2a6d] text-white font-pixel text-xs px-2.5 py-1.5">X</button>
       </div>
 
-      <!-- Registration Requirement -->
       <div class="space-y-1.5">
         <div class="font-pixel text-[9px] text-[#00f5d4]">AT THE POINT OF REGISTRATION (註冊建築師標準)</div>
         <div id="modal-pc-req" class="bg-black/70 border border-[#00f5d4]/50 p-3 text-sm text-slate-100 leading-relaxed"></div>
       </div>
 
-      <!-- Active Recall Toggle for Exam Examples -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="font-pixel text-[9px] text-[#fee440]">ACTIVE RECALL · 實務證明範例</span>
@@ -409,7 +442,6 @@
         <div id="modal-pc-example" class="hidden bg-black/70 border-l-4 border-[#fee440] p-3 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
       </div>
 
-      <!-- Mastery Action Buttons -->
       <div class="pt-2 border-t-2 border-[#2e2e5e]">
         <div class="font-pixel text-[9px] text-slate-400 mb-2">RATE YOUR MASTERY (記錄學習進度)</div>
         <div class="grid grid-cols-3 gap-2">
@@ -431,12 +463,12 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#fee440] text-black border-2 border-black shadow-[4px_4px_0_#000] px-4 py-2 font-bold text-xs"></div>
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-[#fee440] text-black border-2 border-black shadow-[4px_4px_0_#000] px-4 py-2 font-bold text-xs text-center max-w-[90vw]"></div>
 
   <!-- FIREBASE & APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBINxIDNEx9Hqh5DO5rGs-Rueeaod-N0Jk",
@@ -449,7 +481,6 @@
     };
 
     let db = null;
-    let unsubscribeSnapshot = null;
     try {
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
@@ -582,12 +613,12 @@
       { id: 'fc4', cat: 'Country & Culture', front: 'ICIP (Indigenous Cultural & Intellectual Property)', back: '原住民文化與智慧財產權，保護第一民族的遺產與文化。澳洲目前尚無單一專法，通常需透過著作權法、商標法及專案專屬協議條款來保護。', ex: 'NSCA p.21 / PC15：建築師擁有設計圖說的著作權，但永遠不擁有「文化知識的著作權（Authorship of Cultural Knowledge）」。' },
       { id: 'fc5', cat: 'Sustainability', front: 'Whole Life Carbon (WLC 全生命週期碳排)', back: '建築物在整個生命週期中產生的所有溫室氣體總和（kgCO2e/m²），包含「營運碳（Operational Carbon, B6）」與「隱含碳（Embodied Carbon, A1-A5, B1-B5, C1-C4）」。', ex: 'NSCA p.16-17：依據 CEN EN 15978 標準計算，模組 D（回收再利用效益）需分開單獨報告。' },
       { id: 'fc6', cat: 'Sustainability', front: 'Upfront Carbon (前期隱含碳)', back: '建築物在正式啟用前所產生的隱含碳排放，涵蓋原料開採、運輸至工廠、建材製造（A1-A3）以及運往工地與施工建造過程（A4-A5）。', ex: 'NSCA p.17：設計初期選擇保留舊建築（Adaptive Reuse）或低碳結構系統，對削減 Upfront Carbon 影響最大。' },
-      { id: 'fc7', cat: 'Sustainability', front: 'Mitigation vs. Adaptation (減緩 vs. 調適)', back: 'Mitigation（減緩）指透過優良設計降低碳排以減緩氣候變遷（如邁向淨零碳建築）；Adaptation（調適）指設計建築與社區以適應已無法避免的氣候衝擊（如洪水、極端高溫、山火韌性）。', ex: 'NSCA p.18 / PC16：兩者皆為当代建築師應對氣候變遷的核心責任。' },
+      { id: 'fc7', cat: 'Sustainability', front: 'Mitigation vs. Adaptation (減緩 vs. 調適)', back: 'Mitigation（減緩）指透過優良設計降低碳排以減緩氣候變遷（如邁向淨零碳建築）；Adaptation（調適）指設計建築與社區以適應已無法避免的氣候衝擊（如洪水、極端高溫、山火韌性）。', ex: 'NSCA p.18 / PC16：兩者皆為當代建築師應對氣候變遷的核心責任。' },
       { id: 'fc8', cat: 'Practice & Law', front: 'Copyright vs. Moral Rights (著作權 vs. 精神權利)', back: 'Copyright 屬於「經濟權利」，可透過合約轉讓（Assignment）或授權（Licence），受僱員工作品通常歸雇主所有；Moral Rights 屬於創作者個人的「非經濟權利」（署名權、反對不實署名、作品完整權），不可轉讓或出售。', ex: 'NSCA p.20-21 / PC15：修改其他建築師的既有建築或接手專案時，必須同時處理這兩項權利。' },
       { id: 'fc9', cat: 'Practice & Law', front: 'Client Architect Agreement (CAA)', back: '業主與建築師之間的正式書面聘任合約。大多數州《建築師法》規定開工前必須以書面約定費用、服務階段、採購模式、預算、著作權、變更與終止條款。', ex: 'NSCA p.19 / PC5：未簽訂書面 CAA 即開始工作，可能構成違反專業行為準則（Unsatisfactory Professional Conduct）。' },
       { id: 'fc10', cat: 'Practice & Law', front: 'Partial Services (部分服務)', back: '建築師僅受聘執行部分核心服務（例如僅做 Concept Design、僅做到 Tender 階段，或僅做部分施工管理）。必須在 CAA 中明確界定服務邊界與免責條款，防範他人修改設計帶來的連帶風險。', ex: 'NSCA p.22 / PC5：接手其他建築師的圖紙繼續做 Partial Services 前，須核實版權並評估 PI 保險覆蓋範圍。' },
       { id: 'fc11', cat: 'Practice & Law', front: 'Quality Assurance (QA) vs. Quality Control (QC)', back: 'QA（品質保證）著重於「事前預防」，透過標準化工作流程、人員配置與設計前檢核避免錯誤發生；QC（品質控制）著重於「事後檢測」，在文件發出前或工地視察時找出缺陷。', ex: 'NSCA p.25 / PC2：ISO 9001 品質管理系統採用 Plan-Do-Check-Act 循環持續改進。' },
-      { id: 12, id: 'fc12', cat: 'Practice & Law', front: 'Safety in Design (設計安全 / SiD)', back: '依據澳洲各州 WHS Act，設計師有法定義務在設計階段消除或降低建築物在施工、維護、清潔與使用過程中的職業健康安全風險。', ex: 'NSCA p.26 / PC16：SiD 五步驟：1.危害識別 → 2.風險評估 → 3.控制措施 → 4.行動計畫 → 5.持續維護管理。' },
+      { id: 'fc12', cat: 'Practice & Law', front: 'Safety in Design (設計安全 / SiD)', back: '依據澳洲各州 WHS Act，設計師有法定義務在設計階段消除或降低建築物在施工、維護、清潔與使用過程中的職業健康安全風險。', ex: 'NSCA p.26 / PC16：SiD 五步驟：1.危害識別 → 2.風險評估 → 3.控制措施 → 4.行動計畫 → 5.持續維護管理。' },
       { id: 'fc13', cat: 'Procurement', front: 'Novation (合約更替)', back: '常見於 Design & Construct (D&C) 模式：業主先聘請建築師完成前期設計，隨後透過三方更替協議（Novation Deed）將建築師合約轉讓給得標總包商，建築師改為對總包商負責。', ex: 'NSCA p.22 / PC52：Novation 後建築師不再擔任業主的獨立合約管理人，且需注意對原有設計意圖的控制力下降。' },
       { id: 'fc14', cat: 'Procurement', front: 'Early Contractor Involvement (ECI)', back: '在設計文件尚未完成前即引入承包商，提供可施工性（Buildability）、供應鏈長交期設備（Long Lead Items）與即時造價建議，常見於 GMP、CM 或 MC 合約。', ex: 'NSCA p.82 / PC43：ECI 階段所有設計決策仍必須由業主（Principal）最終批准，建築師需建立清晰的指揮鏈。' },
       { id: 'fc15', cat: 'Cost & Brief', front: 'Project Costs vs. Construction Costs', back: 'Project Costs（專案服務成本）指建築師事務所為提供專業服務所需的內部直接與間接成本（與建築師設計費相關）；Construction Costs / Cost of Works 則指實際工程營建費用。', ex: 'NSCA p.23：向業主溝通預算時，必須明確區分工程造價、顧問費、GST 與預備金（Contingency）。' },
@@ -784,14 +815,14 @@
       }
     ];
 
-    // ==================== STATE & PERSISTENCE ====================
+    // ==================== STATE & LOCAL PERSISTENCE ====================
     const DEFAULT_STATE = {
-      syncCode: localStorage.getItem('ape_sync_code') || 'dennis-ape',
+      lastSlotName: 'dennis-save1',
       sfx: true,
       lastPC: 1,
-      pcStatus: {}, // { 1: 'mastered' | 'review' | 'unlearned' }
-      fcSRS: {},    // { fc1: { interval: 3, nextDue: timestamp, reps: 1 } }
-      quizHistory: {}, // { 0: true/false }
+      pcStatus: {},
+      fcSRS: {},
+      quizHistory: {},
       streak: 1,
       lastActiveDate: new Date().toISOString().slice(0, 10),
       updatedAt: 0
@@ -804,14 +835,13 @@
     let fcQueue = FLASHCARDS.map((_, i) => i);
     let currentQuizIndex = 0;
     let selectedQuizOption = null;
-    let isRemoteUpdating = false;
+    let cloudSlotsCache = [];
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem('ape_arcade_state_v1');
+        const raw = localStorage.getItem('ape_arcade_state_v2');
         if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...DEFAULT_STATE, ...parsed };
+          return { ...DEFAULT_STATE, ...JSON.parse(raw) };
         }
       } catch (_) {}
       return { ...DEFAULT_STATE };
@@ -826,71 +856,182 @@
       }
     }
 
-    async function saveState(pushToCloud = true) {
+    function saveLocalOnly() {
       updateStreak();
       state.updatedAt = Date.now();
-      localStorage.setItem('ape_arcade_state_v1', JSON.stringify(state));
-      localStorage.setItem('ape_sync_code', state.syncCode);
+      localStorage.setItem('ape_arcade_state_v2', JSON.stringify(state));
       renderAll();
-
-      if (pushToCloud && db && state.syncCode && !isRemoteUpdating) {
-        setCloudStatus('syncing');
-        try {
-          const docRef = doc(db, 'ape_progress', state.syncCode.trim().toLowerCase());
-          await setDoc(docRef, state, { merge: true });
-          setCloudStatus('ok');
-        } catch (err) {
-          console.error('Cloud save error:', err);
-          setCloudStatus('error');
-        }
-      }
     }
 
-    function setCloudStatus(status) {
-      const dot = document.getElementById('cloud-dot');
-      const label = document.getElementById('cloud-label');
-      if (!dot || !label) return;
-      if (status === 'ok') {
-        dot.className = 'inline-block w-2 h-2 bg-[#00f5d4]';
-        label.textContent = 'CLOUD OK';
-      } else if (status === 'syncing') {
-        dot.className = 'inline-block w-2 h-2 bg-[#fee440] animate-ping';
-        label.textContent = 'SAVING';
-      } else {
-        dot.className = 'inline-block w-2 h-2 bg-[#ff2a6d]';
-        label.textContent = 'LOCAL';
-      }
-    }
+    // ==================== MEMORY CARD MODAL (UPLOAD / DOWNLOAD) ====================
+    window.openSaveModal = function(mode = 'upload') {
+      playTone('select');
+      const cleared = Object.values(state.pcStatus).filter(v => v === 'mastered').length;
+      const fcMastered = Object.values(state.fcSRS).filter(r => r && r.interval >= 7).length;
+      document.getElementById('save-preview-summary').textContent = `${cleared}/60 PC 破關 · ${fcMastered}/22 閃卡掌握`;
+      document.getElementById('save-slot-name').value = state.lastSlotName || 'dennis-save1';
+      document.getElementById('save-modal').classList.remove('hidden');
+      switchSaveMode(mode);
+    };
 
-    function initCloudListener() {
-      if (!db || !state.syncCode) {
-        setCloudStatus('error');
+    window.closeSaveModal = function() {
+      playTone('select');
+      document.getElementById('save-modal').classList.add('hidden');
+    };
+
+    window.switchSaveMode = function(mode) {
+      playTone('select');
+      const isUp = mode === 'upload';
+      document.getElementById('panel-save-upload').classList.toggle('hidden', !isUp);
+      document.getElementById('panel-save-download').classList.toggle('hidden', isUp);
+
+      document.getElementById('tab-save-upload').className = isUp
+        ? 'btn-arcade bg-[#fee440] text-black font-pixel text-[10px] py-2.5'
+        : 'btn-arcade bg-[#191936] text-slate-300 font-pixel text-[10px] py-2.5';
+
+      document.getElementById('tab-save-download').className = !isUp
+        ? 'btn-arcade bg-[#00f5d4] text-black font-pixel text-[10px] py-2.5'
+        : 'btn-arcade bg-[#191936] text-slate-300 font-pixel text-[10px] py-2.5';
+
+      if (!isUp) fetchCloudSlots();
+    };
+
+    window.uploadSaveSlot = async function() {
+      if (!db) return showToast('❌ Firebase 連線失敗，請檢查網路');
+      const rawName = (document.getElementById('save-slot-name').value || '').trim();
+      if (!rawName) return showToast('請先輸入存檔名稱！');
+
+      const docId = rawName.replace(/[\/\\.#$\[\]]/g, '_');
+      const btn = document.getElementById('btn-do-upload');
+      btn.textContent = 'UPLOADING...';
+      btn.disabled = true;
+
+      try {
+        state.lastSlotName = rawName;
+        saveLocalOnly();
+
+        const cleared = Object.values(state.pcStatus).filter(v => v === 'mastered').length;
+        const fcMastered = Object.values(state.fcSRS).filter(r => r && r.interval >= 7).length;
+
+        const payload = {
+          slotName: rawName,
+          savedAt: Date.now(),
+          summary: `${cleared}/60 PC · ${fcMastered}/22 閃卡`,
+          data: state
+        };
+
+        await setDoc(doc(db, 'ape_progress', docId), payload);
+        playTone('coin');
+        showToast(`💾 存檔成功！「${rawName}」已上傳至雲端`);
+        switchSaveMode('download');
+      } catch (err) {
+        console.error(err);
+        playTone('miss');
+        showToast('❌ 上傳失敗：請確認 Firebase 規則允許讀寫 ape_progress');
+      } finally {
+        btn.textContent = '⬆ 確認上傳至雲端記憶卡';
+        btn.disabled = false;
+      }
+    };
+
+    window.fetchCloudSlots = async function() {
+      const container = document.getElementById('save-slots-list');
+      if (!db) {
+        container.innerHTML = `<div class="text-center text-xs text-[#ff2a6d] py-4">無法連線至 Firebase</div>`;
         return;
       }
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      const docRef = doc(db, 'ape_progress', state.syncCode.trim().toLowerCase());
-      setCloudStatus('syncing');
+      container.innerHTML = `<div class="text-center text-xs text-[#00f5d4] py-4 animate-pulse">正在讀取雲端記憶卡...</div>`;
 
-      unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
-        if (snap.exists()) {
-          const remote = snap.data();
-          if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
-            isRemoteUpdating = true;
-            state = { ...state, ...remote };
-            localStorage.setItem('ape_arcade_state_v1', JSON.stringify(state));
-            renderAll();
-            isRemoteUpdating = false;
+      try {
+        const snap = await getDocs(collection(db, 'ape_progress'));
+        cloudSlotsCache = [];
+        snap.forEach(d => {
+          const val = d.data();
+          if (val && val.data) {
+            cloudSlotsCache.push({ id: d.id, ...val });
+          } else if (val && val.pcStatus) {
+            // Legacy doc compatibility
+            const cleared = Object.values(val.pcStatus || {}).filter(v => v === 'mastered').length;
+            cloudSlotsCache.push({
+              id: d.id,
+              slotName: d.id,
+              savedAt: val.updatedAt || Date.now(),
+              summary: `${cleared}/60 PC (舊版同步檔)`,
+              data: val
+            });
           }
-          setCloudStatus('ok');
-        } else {
-          // Initialize remote doc with local state
-          saveState(true);
-        }
-      }, (err) => {
-        console.warn('Firestore snapshot error:', err);
-        setCloudStatus('error');
-      });
-    }
+        });
+
+        cloudSlotsCache.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        renderSaveSlotsList();
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div class="text-center text-xs text-[#ff2a6d] py-4">讀取失敗，請檢查 Firebase Firestore 權限規則</div>`;
+      }
+    };
+
+    window.renderSaveSlotsList = function() {
+      const container = document.getElementById('save-slots-list');
+      const filter = (document.getElementById('load-search-input').value || '').trim().toLowerCase();
+
+      const list = cloudSlotsCache.filter(s =>
+        !filter || (s.slotName || '').toLowerCase().includes(filter)
+      );
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-6 border border-dashed border-[#2e2e5e]">雲端目前沒有符合的存檔，請先切換到「上傳存檔」建立紀錄！</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(slot => {
+        const dt = slot.savedAt ? new Date(slot.savedAt).toLocaleString('zh-TW', {
+          month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        }) : '未知時間';
+
+        return `
+          <div class="bg-black border border-[#00f5d4]/60 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[#fee440] truncate">📁 ${slot.slotName}</div>
+              <div class="text-[11px] text-[#00f5d4] mt-0.5">${slot.summary || ''}</div>
+              <div class="text-[10px] text-slate-400">存檔時間：${dt}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="downloadLoadSlot('${slot.id}')" class="btn-arcade bg-[#00f5d4] text-black font-pixel text-[9px] px-2.5 py-2">
+                ⬇ 讀檔
+              </button>
+              <button onclick="deleteSaveSlot('${slot.id}')" class="btn-arcade bg-[#191936] text-[#ff2a6d] border-[#ff2a6d] font-pixel text-[9px] px-2 py-2" title="刪除此存檔">
+                🗑
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.downloadLoadSlot = function(slotId) {
+      const target = cloudSlotsCache.find(s => s.id === slotId);
+      if (!target || !target.data) return;
+
+      if (!confirm(`確定要下載並載入「${target.slotName}」的學習紀錄嗎？（將會覆蓋目前瀏覽器的進度）`)) return;
+
+      state = { ...DEFAULT_STATE, ...target.data, lastSlotName: target.slotName };
+      saveLocalOnly();
+      playTone('hit');
+      closeSaveModal();
+      showToast(`✅ 已成功載入存檔「${target.slotName}」！`);
+    };
+
+    window.deleteSaveSlot = async function(slotId) {
+      if (!confirm(`確定要從雲端刪除存檔「${slotId}」嗎？此動作無法復原。`)) return;
+      try {
+        await deleteDoc(doc(db, 'ape_progress', slotId));
+        playTone('miss');
+        showToast(`🗑 已刪除存檔「${slotId}」`);
+        fetchCloudSlots();
+      } catch (e) {
+        showToast('❌ 刪除失敗');
+      }
+    };
 
     // ==================== UI RENDERING ====================
     function showToast(msg) {
@@ -898,7 +1039,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function renderHUD() {
@@ -916,13 +1057,11 @@
       else if (cleared >= 10) rank = 'LV.10 DOC CONTROLLER';
       document.getElementById('hud-rank').textContent = rank;
 
-      // Resume Card
       const lastItem = PC_DATA.find(p => p.id === (state.lastPC || 1)) || PC_DATA[0];
       document.getElementById('resume-pc-badge').textContent = `PC ${lastItem.id}`;
       document.getElementById('resume-title').textContent = `${lastItem.ape} · ${lastItem.title}`;
       document.getElementById('resume-desc').textContent = lastItem.req;
 
-      // Due Flashcards count
       const now = Date.now();
       const dueCount = FLASHCARDS.filter(fc => {
         const rec = state.fcSRS[fc.id];
@@ -997,7 +1136,7 @@
       if (!item) return;
       currentModalPC = id;
       state.lastPC = id;
-      saveState(false);
+      saveLocalOnly();
 
       document.getElementById('modal-pc-id').textContent = `PC ${item.id}`;
       document.getElementById('modal-topic-tag').textContent = item.ape;
@@ -1005,7 +1144,6 @@
       document.getElementById('modal-pc-req').textContent = item.req;
       document.getElementById('modal-pc-example').textContent = item.ex;
 
-      // Reset active recall mask
       document.getElementById('modal-pc-example-mask').classList.remove('hidden');
       document.getElementById('modal-pc-example').classList.add('hidden');
       document.getElementById('btn-reveal-example').classList.remove('hidden');
@@ -1032,15 +1170,12 @@
       else playTone('select');
 
       state.pcStatus[currentModalPC] = status;
-      saveState(true);
+      saveLocalOnly();
       closePCModal();
-      showToast(status === 'mastered' ? `🎉 PC ${currentModalPC} 破關！經驗值 +1` : `📌 已更新 PC ${currentModalPC} 狀態`);
+      showToast(status === 'mastered' ? `🎉 PC ${currentModalPC} 破關！記得隨時按 SAVE 上傳雲端` : `📌 已更新 PC ${currentModalPC} 狀態`);
     };
 
-    window.resumeLastPC = function() {
-      openPCModal(state.lastPC || 1);
-    };
-
+    window.resumeLastPC = function() { openPCModal(state.lastPC || 1); };
     window.selectTopic = function(topicId) {
       playTone('select');
       currentTopic = topicId;
@@ -1048,7 +1183,7 @@
       renderPCList();
     };
 
-    // ==================== FLASHCARDS (SM-2) ====================
+    // ==================== FLASHCARDS ====================
     function renderFlashcard() {
       const idx = fcQueue[currentFCIndex] ?? 0;
       const card = FLASHCARDS[idx];
@@ -1067,13 +1202,11 @@
         document.getElementById('fc-interval').textContent = isDue ? 'DUE NOW!' : `NEXT: ${rec.interval}D`;
       }
 
-      // Reset to front
       document.getElementById('fc-back-box').classList.add('hidden');
       document.getElementById('fc-hint').classList.remove('hidden');
       document.getElementById('btn-fc-flip').classList.remove('hidden');
       document.getElementById('fc-rate-buttons').classList.add('hidden');
 
-      // Pills
       document.getElementById('fc-pills').innerHTML = FLASHCARDS.map((c, i) => {
         const r = state.fcSRS[c.id];
         const mastered = r && r.interval >= 7;
@@ -1102,11 +1235,8 @@
       else if (level === 'good') { days = 3; playTone('select'); }
       else { days = 7; playTone('hit'); }
 
-      state.fcSRS[card.id] = {
-        interval: days,
-        nextDue: Date.now() + days * 86400000
-      };
-      saveState(true);
+      state.fcSRS[card.id] = { interval: days, nextDue: Date.now() + days * 86400000 };
+      saveLocalOnly();
 
       currentFCIndex = (currentFCIndex + 1) % fcQueue.length;
       renderFlashcard();
@@ -1159,7 +1289,7 @@
       const isRight = idx === qObj.ans;
 
       state.quizHistory[currentQuizIndex] = isRight;
-      saveState(true);
+      saveLocalOnly();
 
       if (isRight) playTone('hit');
       else playTone('miss');
@@ -1195,7 +1325,7 @@
       renderQuiz();
     };
 
-    // ==================== STATS & CLOUD SYNC ====================
+    // ==================== STATS & BACKUP ====================
     function renderStats() {
       const cleared = Object.values(state.pcStatus).filter(v => v === 'mastered').length;
       const fcMastered = Object.values(state.fcSRS).filter(r => r && r.interval >= 7).length;
@@ -1206,7 +1336,6 @@
       document.getElementById('stat-pc-cleared').textContent = `${cleared}/60`;
       document.getElementById('stat-fc-mastered').textContent = `${fcMastered}/22`;
       document.getElementById('stat-quiz-acc').textContent = `${acc}%`;
-      document.getElementById('sync-code-input').value = state.syncCode || 'dennis-ape';
 
       const topicMeta = [
         { id: 'T1', name: '1. Role in Society: Ethics & Country' },
@@ -1234,40 +1363,9 @@
       }).join('');
     }
 
-    window.saveSyncCode = function() {
-      const val = (document.getElementById('sync-code-input').value || '').trim();
-      if (!val) return showToast('請輸入有效的同步代碼');
-      playTone('coin');
-      state.syncCode = val;
-      localStorage.setItem('ape_sync_code', val);
-      initCloudListener();
-      showToast(`已連結同步代碼：${val}`);
-    };
-
-    window.forceCloudPull = async function() {
-      if (!db) return showToast('目前無法連線至 Firebase');
-      playTone('select');
-      try {
-        const docRef = doc(db, 'ape_progress', state.syncCode.trim().toLowerCase());
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          state = { ...state, ...snap.data() };
-          localStorage.setItem('ape_arcade_state_v1', JSON.stringify(state));
-          renderAll();
-          showToast('⬇ 已成功從雲端同步最新紀錄！');
-        } else {
-          showToast('雲端尚無此代碼紀錄，已將本機進度上傳');
-          saveState(true);
-        }
-      } catch (e) {
-        showToast('讀取失敗，請檢查 Firestore 權限規則');
-      }
-    };
-
     window.exportJsonBackup = function() {
       playTone('select');
-      const code = JSON.stringify(state);
-      navigator.clipboard?.writeText(code);
+      navigator.clipboard?.writeText(JSON.stringify(state));
       showToast('📋 學習紀錄 JSON 已複製到剪貼簿');
     };
 
@@ -1275,40 +1373,33 @@
       const raw = prompt('請貼上先前複製的 JSON 備份字串：');
       if (!raw) return;
       try {
-        const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed };
-        saveState(true);
-        showToast('📥 備份匯入成功並已同步雲端！');
+        state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        saveLocalOnly();
+        showToast('📥 備份匯入成功！');
       } catch (_) {
         showToast('❌ JSON 格式錯誤');
       }
     };
 
-    // ==================== NAVIGATION & CONTROLS ====================
+    // ==================== NAVIGATION ====================
     window.switchTab = function(tab) {
       playTone('select');
       ['stages', 'flashcards', 'quiz', 'stats'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const navBtn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          navBtn.className = 'btn-arcade bg-[#00f5d4] text-black py-2 px-1 text-center';
-        } else {
-          navBtn.className = 'btn-arcade bg-[#191936] text-slate-300 py-2 px-1 text-center';
-        }
+        navBtn.className = (t === tab)
+          ? 'btn-arcade bg-[#00f5d4] text-black py-2 px-1 text-center'
+          : 'btn-arcade bg-[#191936] text-slate-300 py-2 px-1 text-center';
       });
       if (tab === 'flashcards') renderFlashcard();
       if (tab === 'quiz') renderQuiz();
       if (tab === 'stats') renderStats();
     };
 
-    window.openSyncModal = function() {
-      switchTab('stats');
-    };
-
     window.toggleSfx = function() {
       state.sfx = !state.sfx;
       if (state.sfx) playTone('coin');
-      saveState(false);
+      saveLocalOnly();
     };
 
     function renderAll() {
@@ -1318,9 +1409,7 @@
       renderStats();
     }
 
-    // Boot
     renderAll();
-    initCloudListener();
   </script>
 </body>
 </html>
