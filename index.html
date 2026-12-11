@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="APE 備考助手" />
+  <title>AACA APE 澳洲建築師執業考試｜科學備考系統 (2021 NSCA)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatearch: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            sand: {
+              50: '#FAF8F5',
+              100: '#F3EFEA',
+              200: '#E7E0D6',
+            },
+            amberarch: {
+              500: '#D97706',
+              600: '#B45309',
+              100: '#FEF3C7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    /* Active Recall Blur */
+    .recall-blurred {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.25s ease;
+    }
+    .recall-revealed {
+      filter: blur(0);
+      transition: filter 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- 頂部導覽列 (Top Header) -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center font-bold text-slate-900 shadow-inner text-sm tracking-tight">
+          APE
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-wide">AACA 澳洲建築師執業考試</h1>
+          <p class="text-[11px] text-slate-300">2021 NSCA (v3) • 科學記憶與通關系統</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 連續學習天數徽章 -->
+        <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full text-xs font-medium text-amber-400" title="連續學習天數">
+          <span>🔥</span>
+          <span id="header-streak">1 天</span>
+        </div>
+        <!-- 備份/設定按鈕 -->
+        <button onclick="openBackupModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="匯出/匯入學習進度">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 全域搜尋列 -->
+    <div class="max-w-4xl mx-auto px-4 pb-3">
+      <div class="relative">
+        <input
+          id="global-search-input"
+          type="text"
+          placeholder="搜尋 PC1-PC60、英文術語 (如 Novation, Country) 或中文關鍵字..."
+          class="w-full bg-slate-800/90 text-white placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-8 py-2 border border-slate-700 focus:outline-none focus:border-amber-500 transition"
+          oninput="handleGlobalSearch(this.value)"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <button id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs px-1">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域搜尋結果浮層 (當有輸入搜尋字時顯示) -->
+  <section id="search-results-panel" class="hidden max-w-4xl w-full mx-auto px-4 pt-4 pb-24 animate-fade-in">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-bold text-slate-800">🔍 搜尋結果 (<span id="search-count">0</span>)</h2>
+      <button onclick="clearGlobalSearch()" class="text-xs text-amber-700 font-medium underline">返回學習頁面</button>
+    </div>
+    <div id="search-results-list" class="space-y-3"></div>
+  </section>
+
+  <!-- 主內容容器 -->
+  <main id="main-content" class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-28">
+
+    <!-- ==================== 分頁 1：今日複習 (Dashboard) ==================== -->
+    <div id="tab-today" class="tab-view space-y-5 animate-fade-in">
+
+      <!-- 斷點續學主卡片 (Resume Study) -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-700/80 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
+              ⏱️ 斷點續學 • 自動記憶進度
+            </span>
+            <h2 id="resume-title" class="text-lg sm:text-xl font-bold leading-snug">PC 1：Regulatory Requirements & Obligations</h2>
+            <p id="resume-subtitle" class="text-xs text-slate-300 mt-1">Topic 1.1 Ethics & Code of Conduct • 註冊階段核心要求</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="overall-readiness-pct" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0%</div>
+            <div class="text-[11px] text-slate-400">考照準備度</div>
+          </div>
+        </div>
+
+        <!-- 總進度條 -->
+        <div class="mt-4">
+          <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+            <span id="pc-mastered-summary">已掌握 0 / 60 項 PC</span>
+            <span id="flashcard-mastered-summary">術語閃卡 0 / 22 張</span>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <button onclick="resumeLastStudy()" class="flex-1 min-w-[160px] bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-900 font-bold text-sm py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <span>繼續上次學習</span>
+            <span>→</span>
+          </button>
+          <button onclick="switchTab('quiz')" class="bg-slate-700/80 hover:bg-slate-700 text-white font-medium text-xs sm:text-sm py-2.5 px-3.5 rounded-xl border border-slate-600 transition">
+            📝 隨堂模擬考
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日科學複習任務 (Spaced Repetition Queue) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sand-200">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+              <span>🧠</span> 今日科學排程複習 (Spaced Repetition)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">根據艾賓浩斯遺忘曲線，優先複習到期與「模糊 / 不會」的考點</p>
+          </div>
+          <span id="due-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+            0 項待複習
+          </span>
+        </div>
+
+        <div id="due-items-container" class="space-y-2.5">
+          <!-- 動態產生今日到期 PC 與閃卡 -->
+        </div>
+      </div>
+
+      <!-- 五大主題進度總覽快覽 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sand-200">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-slate-900">🗺️ APE 五大考試主題熟練度</h3>
+          <button onclick="switchTab('topics')" class="text-xs font-semibold text-amber-700 hover:underline">查看完整地圖 →</button>
+        </div>
+        <div id="home-topics-progress" class="space-y-3">
+          <!-- 動態產生五大主題進度 -->
+        </div>
+      </div>
+
+      <!-- 考試通關科學方法小貼士 -->
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
+        <div class="font-bold text-amber-900 flex items-center gap-1.5">
+          <span>💡</span> APE 筆試與口試（Interview）高分策略
+        </div>
+        <p>• <strong>只聚焦「At the Point of Registration」</strong>：2021 NSCA 將能力分為畢業生、註冊點、資深建築師三欄。本系統已為你過濾掉干擾資訊，直接鎖定註冊階段要求。</p>
+        <p>• <strong>先回憶再翻看（Active Recall）</strong>：進入任何 PC 條目時，預設開啟「考點遮罩」，先在腦中模擬口試官問你「實務上怎麼做？」，再點擊揭示答案。</p>
+        <p>• <strong>iPhone 主畫面安裝</strong>：在 Safari 點擊底部「分享」圖示 →「加入主畫面」，即可全螢幕離線使用並永久保存進度。</p>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 2：五大主題與 PC 1-60 地圖 ==================== -->
+    <div id="tab-topics" class="tab-view hidden space-y-4 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-sand-200 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">APE 五大考試主題 & NSCA PC 1–60</h2>
+          <p class="text-xs text-slate-500">依據 APE Support Material (Dec 2022) 映射對應的 Performance Criteria</p>
+        </div>
+        <!-- 狀態篩選器 -->
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="setPcFilter('all')" id="filter-pc-all" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-white transition">全部 (60)</button>
+          <button onclick="setPcFilter('unlearned')" id="filter-pc-unlearned" class="px-2.5 py-1.5 rounded-lg font-medium bg-sand-100 text-slate-700 hover:bg-sand-200 transition">未學</button>
+          <button onclick="setPcFilter('review')" id="filter-pc-review" class="px-2.5 py-1.5 rounded-lg font-medium bg-amber-100 text-amber-800 hover:bg-amber-200 transition">需複習</button>
+          <button onclick="setPcFilter('mastered')" id="filter-pc-mastered" class="px-2.5 py-1.5 rounded-lg font-medium bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">已掌握</button>
+        </div>
+      </div>
+
+      <!-- 視圖切換：依五大主題 vs 依 PC 1-60 順序 -->
+      <div class="flex bg-sand-200/70 p-1 rounded-xl text-xs font-semibold">
+        <button id="subview-by-topic" onclick="setTopicSubView('topic')" class="flex-1 py-2 rounded-lg bg-white text-slate-900 shadow-sm transition">
+          📚 依 APE 五大主題章節
+        </button>
+        <button id="subview-by-pc" onclick="setTopicSubView('pc')" class="flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+          🔢 依 NSCA PC 1–60 編號清單
+        </button>
+      </div>
+
+      <div id="topics-accordion-container" class="space-y-3">
+        <!-- 動態生成五大主題手風琴或 PC 1-60 清單 -->
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 3：高頻術語閃卡 (Flashcards) ==================== -->
+    <div id="tab-flashcards" class="tab-view hidden space-y-4 animate-fade-in">
+      <div class="bg-white p-4 rounded-2xl border border-sand-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">🗂️ 核心建築執業術語閃卡 (22 張高頻考點)</h2>
+          <p class="text-xs text-slate-500">源自 NSCA Explanatory Notes 第 12–26 頁核心定義 • 點擊卡片翻面</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="setFlashcardMode('due')" id="fc-mode-due" class="px-3 py-1.5 rounded-lg font-semibold bg-amber-500 text-slate-900 transition">到期優先</button>
+          <button onclick="setFlashcardMode('all')" id="fc-mode-all" class="px-3 py-1.5 rounded-lg font-medium bg-sand-100 text-slate-700 transition">全部卡片</button>
+        </div>
+      </div>
+
+      <!-- 閃卡進度指示 -->
+      <div class="flex items-center justify-between text-xs text-slate-600 px-1">
+        <span id="fc-counter">第 1 / 22 張</span>
+        <span id="fc-status-tag" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">未學習</span>
+      </div>
+
+      <!-- 3D 翻轉卡片容器 -->
+      <div class="perspective-1000 w-full">
+        <div id="flashcard-inner" onclick="flipFlashcard()" class="transform-style-3d relative w-full min-h-[340px] sm:min-h-[360px] cursor-pointer">
+          
+          <!-- 卡片正面 (Front) -->
+          <div class="backface-hidden absolute inset-0 bg-white rounded-3xl p-6 shadow-md border-2 border-sand-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="fc-category-front" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                Understanding Country
+              </span>
+              <span class="text-xs text-slate-400">點擊翻看解析 ↻</span>
+            </div>
+
+            <div class="my-auto text-center py-6 space-y-3">
+              <h3 id="fc-term-en" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Cultural Safety
+              </h3>
+              <p id="fc-term-zh" class="text-base font-semibold text-amber-700">
+                文化安全
+              </p>
+              <div class="pt-3 max-w-md mx-auto">
+                <p id="fc-prompt" class="text-xs sm:text-sm text-slate-500 bg-sand-50 p-3 rounded-xl border border-sand-200">
+                  思考：在建築執業與原住民社區參與中，什麼行為會造成「文化不安全（Culturally Unsafe）」？
+                </p>
+              </div>
+            </div>
+
+            <div class="text-center text-[11px] text-slate-400">
+              先在腦中組織英文關鍵字，再點擊卡片核對答案
+            </div>
+          </div>
+
+          <!-- 卡片背面 (Back) -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-3xl p-6 shadow-lg border border-slate-700 flex flex-col justify-between overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2.5">
+              <span id="fc-term-back-title" class="text-sm font-bold text-amber-400">Cultural Safety • 文化安全</span>
+              <span class="text-[11px] text-slate-400">點擊翻回正面 ↺</span>
+            </div>
+
+            <div class="space-y-3 my-auto py-3 text-left">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400 uppercase">NSCA 官方核心定義</div>
+                <p id="fc-def-en" class="text-xs sm:text-sm text-slate-100 leading-relaxed mt-1">
+                  An environment that is safe for all people, in which there are no challenges or denial of others' identities.
+                </p>
+              </div>
+              <div class="bg-slate-800/90 p-3 rounded-xl border border-slate-700">
+                <div class="text-[11px] font-semibold text-amber-400">白話拆解與實務重點</div>
+                <p id="fc-def-zh" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-1">
+                  確保所有人在環境中不會受到身分否定、貶低或剝奪權力。不僅來自個人態度，也可能源自系統性政策或程序。需要建築師具備自我覺察（Self-awareness）。
+                </p>
+              </div>
+              <div class="bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl">
+                <span class="text-[11px] font-bold text-amber-300">⚠️ APE 考試陷阱提醒：</span>
+                <span id="fc-exam-tip" class="text-xs text-amber-100">區分 Cultural Competence（跨文化溝通能力）與 Cultural Safety（讓對方感到安全不被否定的環境結果）。</span>
+              </div>
+            </div>
+
+            <div class="text-center text-[11px] text-slate-400">
+              請在下方選擇記憶熟練度以安排下次複習時間
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 間隔重複評分按鈕組 -->
+      <div class="grid grid-cols-3 gap-2.5 pt-2">
+        <button onclick="rateFlashcard(1)" class="bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 text-rose-800 rounded-2xl py-3 px-2 text-center transition shadow-sm">
+          <div class="text-sm font-bold">🔴 完全不會</div>
+          <div class="text-[11px] text-rose-600 mt-0.5">10 分鐘後重測</div>
+        </button>
+        <button onclick="rateFlashcard(2)" class="bg-amber-50 hover:bg-amber-100 active:scale-95 border border-amber-200 text-amber-800 rounded-2xl py-3 px-2 text-center transition shadow-sm">
+          <div class="text-sm font-bold">🟡 有點模糊</div>
+          <div class="text-[11px] text-amber-600 mt-0.5">1 天後複習</div>
+        </button>
+        <button onclick="rateFlashcard(3)" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 border border-emerald-200 text-emerald-800 rounded-2xl py-3 px-2 text-center transition shadow-sm">
+          <div class="text-sm font-bold">🟢 已掌握</div>
+          <div class="text-[11px] text-emerald-600 mt-0.5">4 天後複習</div>
+        </button>
+      </div>
+
+      <!-- 上一張 / 下一張導覽 -->
+      <div class="flex items-center justify-between pt-1">
+        <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-white border border-sand-200 text-xs font-semibold text-slate-700 hover:bg-sand-100 transition">
+          ← 上一張
+        </button>
+        <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-white border border-sand-200 text-xs font-semibold text-slate-700 hover:bg-sand-100 transition">
+          下一張 →
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 4：APE 實務情境模擬考 (Quiz) ==================== -->
+    <div id="tab-quiz" class="tab-view hidden space-y-4 animate-fade-in">
+      <div class="bg-white p-4 rounded-2xl border border-sand-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">📝 APE 實務情境模擬測驗</h2>
+          <p class="text-xs text-slate-500">模擬澳洲建築師筆試（NEP）實務兩難與合約法規判斷題</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button onclick="startQuizMode('all')" id="quiz-mode-all" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900 text-white transition">全部題庫 (15)</button>
+          <button onclick="startQuizMode('wrong')" id="quiz-mode-wrong" class="px-3 py-1.5 rounded-lg font-medium bg-rose-100 text-rose-800 transition">
+            錯題本 (<span id="wrong-count-badge">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- 測驗卡片區 -->
+      <div id="quiz-card-area" class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+          <span id="quiz-progress-text" class="text-xs font-bold text-slate-500">題目 1 / 15</span>
+          <span id="quiz-topic-tag" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            Topic 2.2 • PC 5
+          </span>
+        </div>
+
+        <!-- 題幹 -->
+        <div class="space-y-2">
+          <p id="quiz-question-en" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+            Loading question...
+          </p>
+          <p id="quiz-question-zh" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-sand-50 p-3 rounded-xl border border-sand-200">
+            中文題意翻譯...
+          </p>
+        </div>
+
+        <!-- 選項列表 -->
+        <div id="quiz-options-list" class="space-y-2.5">
+          <!-- 動態產生 4 個選項 -->
+        </div>
+
+        <!-- 解析區 (作答後顯示) -->
+        <div id="quiz-explanation-box" class="hidden rounded-2xl p-4 border space-y-2 animate-fade-in">
+          <div id="quiz-result-banner" class="font-bold text-sm"></div>
+          <p id="quiz-exp-en" class="text-xs sm:text-sm text-slate-800 leading-relaxed"></p>
+          <p id="quiz-exp-zh" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          <div class="pt-2 flex items-center justify-between">
+            <button id="quiz-jump-pc-btn" class="text-xs font-bold text-amber-700 underline">
+              查看對應 PC 條文 →
+            </button>
+            <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 分頁 5：學習統計與進度報告 (Stats) ==================== -->
+    <div id="tab-stats" class="tab-view hidden space-y-4 animate-fade-in">
+      <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900">📊 備考數據儀表板</h2>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 text-center">
+            <div id="stat-pc-mastered" class="text-2xl font-extrabold text-emerald-600">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">已掌握 PC (共60)</div>
+          </div>
+          <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 text-center">
+            <div id="stat-pc-review" class="text-2xl font-extrabold text-amber-600">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">待複習 PC</div>
+          </div>
+          <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 text-center">
+            <div id="stat-fc-mastered" class="text-2xl font-extrabold text-indigo-600">0</div>
+            <div class="text-xs text-slate-500 mt-0.5">已熟練閃卡 (共22)</div>
+          </div>
+          <div class="bg-sand-50 p-3.5 rounded-2xl border border-sand-200 text-center">
+            <div id="stat-quiz-accuracy" class="text-2xl font-extrabold text-slate-900">0%</div>
+            <div class="text-xs text-slate-500 mt-0.5">模擬考正確率</div>
+          </div>
+        </div>
+
+        <div class="border-t border-sand-200 pt-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-slate-800">跨裝置進度同步與備份</div>
+            <p class="text-xs text-slate-500">所有進度已自動儲存於此瀏覽器。更換裝置時可匯出備份碼。</p>
+          </div>
+          <button onclick="openBackupModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+            匯出 / 匯入進度
+          </button>
+        </div>
+      </div>
+
+      <!-- 60 項 PC 視覺化熟練度矩陣 (Heatmap Grid) -->
+      <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">🟩 NSCA PC 1–60 掌握度全景矩陣</h3>
+          <div class="flex items-center gap-2 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-sand-200 inline-block"></i>未學</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></i>複習</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i>掌握</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500">點擊任意方格可直接開啟該 Performance Criterion 進行學習</p>
+        <div id="pc-heatmap-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-1.5 pt-1">
+          <!-- 動態產生 PC1 - PC60 方格 -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 底部固定導覽列 (Bottom Navigation) ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-sand-200 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 py-1.5 px-1">
+      <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-600 font-bold transition">
+        <span class="text-lg leading-none">🎯</span>
+        <span class="text-[11px] mt-1">今日複習</span>
+      </button>
+      <button onclick="switchTab('topics')" id="nav-topics" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none">📚</span>
+        <span class="text-[11px] mt-1">五大主題</span>
+      </button>
+      <button onclick="switchTab('flashcards')" id="nav-flashcards" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none">🗂️</span>
+        <span class="text-[11px] mt-1">術語閃卡</span>
+      </button>
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none">📝</span>
+        <span class="text-[11px] mt-1">模擬測驗</span>
+      </button>
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-900 transition">
+        <span class="text-lg leading-none">📊</span>
+        <span class="text-[11px] mt-1">進度統計</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== PC 詳細學習抽屜/彈窗 (PC Detail Modal) ==================== -->
+  <div id="pc-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
+      
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modal-pc-number" class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-slate-900 font-extrabold text-xs">PC 1</span>
+            <span id="modal-pc-unit" class="text-[11px] text-slate-300">Practice Management & Professional Conduct</span>
+          </div>
+          <h3 id="modal-pc-title-en" class="text-base sm:text-lg font-bold mt-1.5 leading-snug">Regulatory Requirements and Obligations</h3>
+          <p id="modal-pc-title-zh" class="text-xs text-amber-300 mt-0.5">法規要求與執業義務</p>
+        </div>
+        <button onclick="closePcModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        
+        <!-- 註冊階段核心標準 (永遠可見，作為題目提示) -->
+        <div class="bg-sand-50 border border-sand-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">
+              🎯 At the Point of Registration（註冊階段核心指標）
+            </span>
+            <span id="modal-pc-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">未學習</span>
+          </div>
+          <p id="modal-pc-reg-criteria" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+            Demonstrate understanding of the regulatory requirements...
+          </p>
+        </div>
+
+        <!-- 主動回憶控制列 (Active Recall Toggle) -->
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+          <div class="text-xs text-amber-900">
+            <strong>🧠 主動回憶模式：</strong>先自問「實務上該如何證明此能力？」
+          </div>
+          <button id="toggle-recall-btn" onclick="toggleActiveRecall()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs shadow-xs transition shrink-0">
+            👁️ 揭示解析與案例
+          </button>
+        </div>
+
+        <!-- 可遮罩的深度解析區 -->
+        <div id="modal-recall-content" class="space-y-4 recall-blurred">
+          <!-- 考試重點白話拆解 -->
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold text-slate-500 uppercase">📖 Explanatory Notes 核心考點拆解</h4>
+            <div id="modal-pc-notes" class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white border border-sand-200 rounded-2xl p-4 space-y-2">
+            </div>
+          </div>
+
+          <!-- 註冊階段實務案例範例 -->
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold text-emerald-700 uppercase">💼 At Registration 實務舉證範例 (口試/Logbook 重點)</h4>
+            <div id="modal-pc-example" class="text-xs sm:text-sm text-slate-800 leading-relaxed bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+            </div>
+          </div>
+
+          <!-- 關聯 APE 考試主題 -->
+          <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 pt-1">
+            <span>🔗 對應 APE 考綱：</span>
+            <span id="modal-pc-ape-topics" class="font-semibold text-slate-700"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer: 間隔重複熟練度評分 -->
+      <div class="bg-sand-100 border-t border-sand-200 p-4 shrink-0 space-y-2.5">
+        <div class="text-[11px] font-semibold text-slate-600 text-center">
+          標記此項 PC 的掌握程度（系統將自動安排科學複習時間）：
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="rateCurrentPc(1)" class="bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold text-xs py-2.5 rounded-xl transition">
+            🔴 還不熟 (10分鐘)
+          </button>
+          <button onclick="rateCurrentPc(2)" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 font-bold text-xs py-2.5 rounded-xl transition">
+            🟡 有點模糊 (1天)
+          </button>
+          <button onclick="rateCurrentPc(3)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition">
+            🟢 已掌握 (4天)
+          </button>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <button onclick="navigatePcModal(-1)" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1">← 上一個 PC</button>
+          <button onclick="navigatePcModal(1)" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1">下一個 PC →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 備份與匯入進度彈窗 (Backup Modal) ==================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">💾 學習進度備份與跨裝置同步</h3>
+        <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        你的進度已自動儲存在目前瀏覽器中。若要在 <strong>iPhone、iPad 與 MacBook</strong> 之間同步，請點擊「複製備份碼」，傳送到另一台裝置貼上即可還原。
+      </p>
+
+      <textarea id="backup-json-box" rows="4" class="w-full text-xs font-mono bg-sand-50 border border-sand-200 rounded-xl p-3 focus:outline-none focus:border-amber-500" placeholder="在此貼上備份 JSON 代碼以匯入..."></textarea>
+
+      <div id="backup-toast" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exportProgressCode()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">
+          📋 產生並複製備份碼
+        </button>
+        <button onclick="importProgressCode()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs py-2.5 rounded-xl transition">
+          📥 匯入還原進度
+        </button>
+      </div>
+
+      <div class="border-t border-sand-200 pt-3 flex justify-between items-center">
+        <span class="text-[11px] text-slate-400">需要重新開始所有紀錄？</span>
+        <button onclick="confirmResetProgress()" id="reset-progress-btn" class="text-[11px] font-semibold text-rose-600 hover:underline">
+          重設全部進度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整資料庫：APE 五大考試主題 (APE Support Material Dec 2022)
+    // =========================================================================
+    const APE_TOPICS = [
+      {
+        id: "T1",
+        code: "Topic 1",
+        titleEn: "The Role of the Professional Architect in Society: Ethics",
+        titleZh: "建築師的社會角色與專業倫理",
+        subtopics: [
+          {
+            code: "1.1",
+            titleEn: "Ethics & Code of Conduct",
+            titleZh: "職業道德與建築師行為準則",
+            content: "Architects Code of Conduct, ethical judgement in individual and group practice.",
+            pcs: [1, 8, 15]
+          },
+          {
+            code: "1.2",
+            titleEn: "Copyright and Moral Rights",
+            titleZh: "版權與著作人格權（創意成果價值）",
+            content: "Copyright Amendment (Moral Rights) Act 2000: Right of Attribution, Right against False Attribution, Right of Integrity.",
+            pcs: [1, 15]
+          },
+          {
+            code: "1.3",
+            titleEn: "Cultural Knowledge",
+            titleZh: "原住民文化知識與歸屬權",
+            content: "Authorship of Cultural knowledge, ICIP, cultural and community values.",
+            pcs: [15, 29]
+          },
+          {
+            code: "1.4",
+            titleEn: "Designing with Country",
+            titleZh: "與原住民土地（Country）共同設計",
+            content: "Ongoing connection & custodianship of Aboriginal and Torres Strait Islander Peoples across all stages.",
+            pcs: [3, 8, 15, 17, 27]
+          },
+          {
+            code: "1.5",
+            titleEn: "Designing for Sustainability",
+            titleZh: "環境永續與全生命週期碳排設計",
+            content: "Ethical responsibility to environment, transition to net zero whole life carbon (WLC).",
+            pcs: [3, 10, 28, 31, 33, 35, 45, 53]
+          }
+        ]
+      },
+      {
+        id: "T2",
+        code: "Topic 2",
+        titleEn: "Design Delivery and Construction Phase Services",
+        titleZh: "設計交付、法規合規與施工階段服務",
+        subtopics: [
+          {
+            code: "2.1",
+            titleEn: "Architect's Registration & Architectural Law",
+            titleZh: "建築師註冊法規與保護公眾利益",
+            content: "State/Territory Architects Acts, negligence, legal obligations and consumer protection.",
+            pcs: [1]
+          },
+          {
+            code: "2.2",
+            titleEn: "Relationship to Clients & CAA",
+            titleZh: "業主關係與建築師委任合約 (CAA)",
+            content: "Written Client Architect Agreement requirements, scope of services, partial services, dispute & termination.",
+            pcs: [5, 7, 11, 50]
+          },
+          {
+            code: "2.3",
+            titleEn: "Statutory Controls, Compliance & NCC",
+            titleZh: "國家建築規範 (NCC) 與澳洲標準",
+            content: "NCC volumes, Performance Requirements vs DTS, waterproofing, fire rating and energy efficiency.",
+            pcs: [12, 45, 46]
+          },
+          {
+            code: "2.4",
+            titleEn: "Risk Management & Insurances",
+            titleZh: "風險管理、設計安全 (SiD) 與文件紀錄",
+            content: "Avoidable/unavoidable risks, Safety in Design, contemporaneous file notes, document control.",
+            pcs: [16, 22, 50, 55, 59]
+          },
+          {
+            code: "2.5",
+            titleEn: "Authority Approvals and Planning",
+            titleZh: "政府審批與都市計畫法規",
+            content: "Planning legislation, local planning schemes, development applications (DA) and statutory controls.",
+            pcs: [3, 12, 20, 32, 42]
+          }
+        ]
+      },
+      {
+        id: "T3",
+        code: "Topic 3",
+        titleEn: "Practice Management",
+        titleZh: "建築師事務所營運與管理",
+        subtopics: [
+          {
+            code: "3.1",
+            titleEn: "Practice Structures, Business & QA Systems",
+            titleZh: "事務所組織架構、品質保證 (QA) 與專案管理",
+            content: "Project administration systems, project team structures, ISO 9001 / QMS, value management.",
+            pcs: [2, 4, 7, 20, 38, 48, 49]
+          },
+          {
+            code: "3.2",
+            titleEn: "Fees and Fee Structures",
+            titleZh: "設計費結構、成本費率與報價",
+            content: "Lump sum vs percentage fees, technical salaries, time cost rates, overheads and charge-out rates.",
+            pcs: [3, 4]
+          },
+          {
+            code: "3.3",
+            titleEn: "Resourcing / Employment / Premises",
+            titleZh: "人力資源、Fair Work 與建築師勞資裁定",
+            content: "Fair Work Act 2009, Architects Award 2020, WHS Act, office premises & overhead management.",
+            pcs: [3, 4]
+          },
+          {
+            code: "3.4",
+            titleEn: "Insurances (PI, Public Liability, Workers Comp)",
+            titleZh: "專業責任險 (PI) 與商業保險",
+            content: "Professional Indemnity Insurance (claims-made), Public Liability, policy exclusions & Workers Comp.",
+            pcs: [1, 55]
+          }
+        ]
+      },
+      {
+        id: "T4",
+        code: "Topic 4",
+        titleEn: "Understanding the Architect's Role in the Construction Industry",
+        titleZh: "建築師在營建產業中的角色與採購",
+        subtopics: [
+          {
+            code: "4.1",
+            titleEn: "Building Procurement Models",
+            titleZh: "營建採購模式與風險分配",
+            content: "Lump Sum (Construct Only), Design & Construct (D&C), Novation, Cost Plus, ECI, Construction Management.",
+            pcs: [9, 11, 43, 50]
+          },
+          {
+            code: "4.2",
+            titleEn: "Tendering",
+            titleZh: "招標程序、倫理與 AS 4120",
+            content: "AS 4120 Code of Tendering, calling & evaluating tenders, tender reconciliation, negotiations.",
+            pcs: [15, 51]
+          },
+          {
+            code: "4.3",
+            titleEn: "Project Cost Control",
+            titleZh: "專案造價控制與工料測量師 (QS)",
+            content: "Budget setting, opinions of probable cost caveats, Quantity Surveyor (QS) collaboration, value management.",
+            pcs: [20, 21, 34, 38, 50]
+          },
+          {
+            code: "4.4",
+            titleEn: "Consultants and Other Stakeholders",
+            titleZh: "專業顧問團隊協調與責任界定",
+            content: "Secondary vs sub-consultant engagement, due diligence, limiting liability, BIM & design coordination.",
+            pcs: [11, 33, 41, 44]
+          }
+        ]
+      },
+      {
+        id: "T5",
+        code: "Topic 5",
+        titleEn: "Architect's Role During and After Construction",
+        titleZh: "施工期間合約管理與完工後階段",
+        subtopics: [
+          {
+            code: "5.1",
+            titleEn: "Construction Contracts & CA Processes",
+            titleZh: "施工合約與合約管理 (CA) 核心原則",
+            content: "Standard form contracts (ABIC, AS 4000), dual role of Contract Administrator (agent vs independent certifier).",
+            pcs: [14, 52, 54, 56]
+          },
+          {
+            code: "5.2",
+            titleEn: "Administration of Construction Contracts - Terms",
+            titleZh: "標準施工合約專有條款與瑕疵處理",
+            content: "Contract terminology, site inspections, defects identification, rectification & substitutions.",
+            pcs: [14, 54, 56]
+          },
+          {
+            code: "5.3",
+            titleEn: "Contract Admin: Time, Finance & Compliance",
+            titleZh: "進度款認證、變更設計、展延工期與竣工",
+            content: "Progress claims, variations, Extensions of Time (EOTs), Liquidated Damages (LDs), Practical Completion.",
+            pcs: [14, 53, 54, 56, 57]
+          },
+          {
+            code: "5.4",
+            titleEn: "Liability Beyond the Contract & POE",
+            titleZh: "合約之外的法定責任與使用後評估",
+            content: "Safety in Design ongoing duties, continuing relationship with Country, Post Occupancy Evaluation (POE).",
+            pcs: [8, 50, 58, 59, 60]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 完整 60 項 Performance Criteria (2021 NSCA Explanatory Notes v3 Oct 2025)
+    // =========================================================================
+    const NSCA_PCS = [
+      {
+        id: 1,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Regulatory Requirements and Obligations",
+        titleZh: "法規要求與執業義務",
+        regCriteria: "Demonstrate understanding of the regulatory requirements and obligations pertaining to practice as an architect, including legislation, professional codes of conduct, and obligations for continuing professional development and professional indemnity insurance.",
+        notesZh: "建築師必須熟悉聯邦與各州《建築師法 (Architects Acts)》、專業行為準則 (Code of Conduct)、持續專業進修 (CPD) 以及強制專業責任險 (PI Insurance) 的位階與關聯。同時須遵守《公平工作法》、《建築師勞資裁定 (Architects Award 2020)》及反歧視、環保等相關法規。",
+        exampleZh: "在註冊考試中，需能明確指出註冊建築師的法定義務、Client Architect Agreement 中必須包含的行為準則條款，以及雇主與員工在 Architects Award 下的權利義務。",
+        apeTopics: ["1.1", "1.2", "2.1", "3.4"]
+      },
+      {
+        id: 2,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Quality Assurance Systems",
+        titleZh: "品質保證系統 (QA / QMS)",
+        regCriteria: "Be able to identify practice resources and apply practice methods and quality assurance systems within an ethical practice management framework to comply with and facilitate efficient, consistent and timely delivery of architectural services.",
+        notesZh: "品質保證 (QA) 重點在於「事前預防錯誤（如標準作業流程、圖面審核清單、文件版本控制）」，而非事後抓錯（Quality Control）。可依循 ISO 9001 的 Plan-Do-Check-Act 循環建立事務所品質管理系統（QMS），並結合公平道德的職場管理。",
+        exampleZh: "舉例說明如何在專案中導入品質保證流程：包含資源配置、交付成果檢核點（Hold Points）、以及出圖前的圖面品質控管清單（Quality Control Checklists）。",
+        apeTopics: ["3.1"]
+      },
+      {
+        id: 3,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Project Planning",
+        titleZh: "專案規劃與工作計畫書",
+        regCriteria: "Demonstrate understanding of the principles of project planning, considering implications for Country, environmental sustainability, communities, stakeholders and project costs.",
+        notesZh: "專案計畫（Project Plan / Plan of Work）是整合所有專業的路線圖，需明確規劃各階段任務、交付成果、時程、內部審核與業主核准節點（Hold Points）。在規劃初期就必須納入對原住民土地（Country）的盡職調查（如是否需文化遺產管理計畫 CHMP）及環境永續目標。",
+        exampleZh: "制定一份專案計畫書，識別與專案相關的原住民社群與利害關係人，評估專案對水、空氣、土地與原住民文化實踐的潛在影響，並規劃必要時聘請專業次顧問。",
+        apeTopics: ["1.4", "1.5", "2.5", "3.2", "3.3"]
+      },
+      {
+        id: 4,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Project Resource Planning",
+        titleZh: "專案資源與人力成本規劃",
+        regCriteria: "Be able to apply principles of project and staff planning and resource costs to establish realistic and achievable timeframes.",
+        notesZh: "為維持事務所競爭力與利潤，建築師須根據各階段交付成果、團隊成員能力、員工薪資與計費費率（Charge-out rates）估算工時成本，同時預留外部會議、社區諮詢、業主審批及政府審查所需的緩衝時間。",
+        exampleZh: "編制一份專案資源排程表（Project Resourcing Schedule），列出各服務階段的交付項目、所需人員職級、預估工時，以及包含管銷費用（Overheads）與利潤的內部成本計算。",
+        apeTopics: ["3.1", "3.2", "3.3"]
+      },
+      {
+        id: 5,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Client Architect Agreement",
+        titleZh: "業主與建築師委任合約 (CAA)",
+        regCriteria: "Demonstrate understanding of the essential elements of a client architect agreement across the range of procurement methods; and be able to explain appropriateness of different agreements in relation to scale and type of project, including alternatives for partial services and the engagement of secondary and sub-consultants.",
+        notesZh: "動工前必須以書面議定服務費與條款（多數州建築師法的強制規定）。CAA 須涵蓋服務範圍、預算、採購模式、版權、變更與終止條款。要特別警惕會超出 PI 保險承保範圍的條款（如無條件保證 Warranties 或無限賠償 Indemnities），並評估「部分服務 (Partial Services)」的風險。",
+        exampleZh: "針對小型傳統總價合約專案起草委任信（Fee Letter），或針對大型專案分析專案任務書，評估直接聘用次顧問（Sub-consultants）與由業主直接聘用（Secondary consultants）的利弊與風險。",
+        apeTopics: ["2.2"]
+      },
+      {
+        id: 6,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Scope of Services Variations",
+        titleZh: "服務範圍變更管理",
+        regCriteria: "Demonstrate understanding of appropriate processes for reporting and varying the scope of services provided by an architect.",
+        notesZh: "需區分「正常設計迭代調整」與「真正的服務範圍變更（如業主修改需求、地下異常狀況、法規審批延誤）」。一旦發現範圍變更，必須在執行前依 CAA 條款書面通知業主（說明變更內容、對預算/時程/交付成果與其他顧問的影響），取得書面核准後再動工。",
+        exampleZh: "評估業主新指令對原定建築服務範圍的影響，撰寫一份符合 CAA 條款的「服務範圍變更申請書（Scope of Services Variation Request）」供業主簽核。",
+        apeTopics: ["2.2", "3.1"]
+      },
+      {
+        id: 7,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Client / Stakeholder Communications and Approvals",
+        titleZh: "業主與利害關係人溝通及核准程序",
+        regCriteria: "Apply and follow processes for clear and consistent communication with clients and relevant stakeholders throughout the project, including obtaining approvals from clients and stakeholders.",
+        notesZh: "各州建築師法規定建築師有義務讓業主隨時掌握專案進度。所有口頭溝通與決定均應以書面確認並存檔。在進入下一設計階段前，必須在專案計畫的 Hold Points 取得業主書面核准，未盡告知義務可能構成專業失當（Unsatisfactory Professional Conduct）。",
+        exampleZh: "留存向業主與利害關係人提供清晰資訊以協助決策並取得核准的書面紀錄，或制定專案溝通協議（Communications Protocol）。",
+        apeTopics: ["2.2", "3.1"]
+      },
+      {
+        id: 8,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "First Nations Engagement Processes",
+        titleZh: "澳洲原住民社群文化回應式參與流程",
+        regCriteria: "Be able to implement culturally responsive and meaningful engagement processes that respect the importance of Country and reciprocal relationships with Aboriginal and Torres Strait Islander Peoples across architectural services.",
+        notesZh: "沒有放諸四海皆準的溝通模式，每個原住民社群都有獨特文化。有意義的參與（Meaningful Engagement）必須在文化安全（Cultural Safety）的前提下進行，尊重知識持有者（Knowledge Holders）與傳統守護者（Traditional Custodians），可透過文化引薦人（Vouching）建立互惠關係。",
+        exampleZh: "制定並執行原住民參與計畫（Engagement Plan），識別專案所屬 Country 的傳統守護者與利害關係人，尊重其偏好的溝通方式，並將參與節點映射到各設計階段。",
+        apeTopics: ["1.1", "1.4", "5.4"]
+      },
+      {
+        id: 9,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Procurement Methods",
+        titleZh: "營建採購模式與風險配置",
+        regCriteria: "Demonstrate understanding of contemporary and emerging building procurement methods. This involves identifying the most appropriate form of delivery for a project, including associated risks, mitigation and adaptation strategies, and integrating appropriate construction contracts and consultancy contracts and/or agreements.",
+        notesZh: "選擇採購模式需權衡專案類型、品質要求、造價確定性、工期緊迫度及業主經驗。常見模式包括傳統總價（Lump Sum）、設計與施工統包（D&C）、更替（Novation）、成本加成（Cost Plus）及營建管理（CM），不同模式會直接改變建築師的出圖節奏與合約責任。",
+        exampleZh: "向業主解釋在何種條件下採用 D&C 或營建管理（CM）對其最有利，並說明該模式對建築師服務交付及顧問合約選擇的影響。",
+        apeTopics: ["4.1"]
+      },
+      {
+        id: 10,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Whole Life Carbon",
+        titleZh: "全生命週期碳排放 (WLC)",
+        regCriteria: "Demonstrate understanding of the whole life carbon implications of procurement methods, materials, components and construction systems.",
+        notesZh: "Whole Life Carbon (WLC) 是建築全生命週期溫室氣體總和（營運碳 Operational Carbon + 蘊含碳 Embodied Carbon），依歐標 EN 15978 分為產品階段(A1-A3)、施工(A4-A5)、使用(B1-B7)、生命終期(C1-C4)及回收效益(D)，單位為 kgCO2e/m²。早期設計決策減碳潛力最大。",
+        exampleZh: "解釋 WLC 的各個階段，並說明不同建材、結構系統或採購方式如何影響專案的蘊含碳與營運碳表現。",
+        apeTopics: ["1.5"]
+      },
+      {
+        id: 11,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Procurement Process",
+        titleZh: "採購流程規劃與顧問服務範圍建議",
+        regCriteria: "Be able to assess, recommend and/or select an appropriate procurement process, with consideration for its impact on all phases of a project - including design, documentation and project delivery - and provide advice to the client in terms of the level of scope of service for consultants.",
+        notesZh: "評估各種採購方式的優缺點與風險後向業主提出專業建議。所選定的採購流程將決定設計、文件編制與施工階段的組織架構、溝通路線，以及結構、機電等專業顧問在各階段所需的服務深度。",
+        exampleZh: "針對中大型商業開發案（例如採用 D&C 採購），向業主說明設計、出圖與施工交付的運作方式，以及結構與機電工程師在施工階段應具備的服務範圍。",
+        apeTopics: ["2.2", "4.1", "4.4"]
+      },
+      {
+        id: 12,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Statutory Requirements / Building Codes / Standards",
+        titleZh: "法定規範、國家建築規範 (NCC) 與澳洲標準",
+        regCriteria: "Provide independent, culturally responsive and objective advice in accordance with relevant building codes, standards, technical specifications and guidelines, and planning regulations, including climate change implications across all aspects of architectural practice.",
+        notesZh: "NCC 規定了結構、防火、健康、無障礙及節能的最低標準（Performance Requirements），可透過「視同符合條款 (Deemed-to-Satisfy, DTS)」或「性能化替代方案 (Performance Solution)」達成合規，並引用相關澳洲標準 (AS)。同時須考量氣候變遷帶來的規範要求。",
+        exampleZh: "在概念與細部設計階段整合規劃許可條件（Conditions of Consent）及次顧問資訊，判斷專案中何處適合採用 NCC 的 DTS 條款或替代防火方案（Alternative Fire Solutions）。",
+        apeTopics: ["2.3", "2.5"]
+      },
+      {
+        id: 13,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Documentation Processes",
+        titleZh: "配合採購模式的圖說編制流程",
+        regCriteria: "Be able to identify and apply strategies, programming and processes for documentation through all project stages to facilitate project delivery, as appropriate to selected procurement processes.",
+        notesZh: "不同採購方式需要不同的出圖策略。例如在 D&C 採購且包含早期基礎工程發包（Early Works Packages）時，建築師必須提前與結構、機電顧問敲定電梯井基礎尺寸或滯洪池開挖深度，不能等到後期才決定。",
+        exampleZh: "制定一份專案計畫與出圖排程（Documentation Program），列出各服務階段的交付清單、外部資訊獲取節點、品管時間以及各階段應達到的圖說深度。",
+        apeTopics: ["2.3", "4.1"]
+      },
+      {
+        id: 14,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Construction Services Provisions / Construction Administration Systems",
+        titleZh: "施工階段服務與合約管理系統",
+        regCriteria: "Be able to identify and apply construction services provisions and/or construction administration systems needed to fulfil all obligations appropriate to the procurement process in accordance with the terms of the agreement.",
+        notesZh: "合約管理（CA）包含審核進度款、簽發證書、評估變更設計與展延工期（EOT）、核發實質完工證書；施工現場服務（Construction Services）則包含定期巡視、回覆 RFI、審核施工大樣圖（Shop Drawings）與缺失檢查。注意：僅當施工合約授權建築師擔任管理人且 PI 保險涵蓋時方可執行 CA。",
+        exampleZh: "列出施工階段與合約管理階段所需的具體工作項目，並建立對應的檔案歸檔系統、登記表（Registers）及標準表單範本。",
+        apeTopics: ["5.1", "5.2", "5.3"]
+      },
+      {
+        id: 15,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Copyright and Moral Rights",
+        titleZh: "版權、著作人格權與文化知識保護",
+        regCriteria: "Comply with legal and ethical obligations relating to legislated requirements in relation to copyright, moral rights, authorship of cultural knowledge and intellectual property requirements across architectural services.",
+        notesZh: "版權（Copyright）屬於經濟權利，可透過授權（Licence）或轉讓（Assignment）處理；著作人格權（Moral Rights）屬於創作者個人非經濟權利，不可轉讓，包含「署名權」、「禁止不實署名權」與「保護作品完整權」。接手其他建築師的專案前，必須確認業主已取得原建築師的版權授權並尊重其人格權。此外，建築師擁有設計版權，但原住民文化知識（ICIP）的著作權永遠歸屬於原住民社群。",
+        exampleZh: "在合約中加入專案專屬版權與 ICIP 保護條款，或針對建築設計進行文化風險評估以避免文化挪用（Cultural Appropriation）。",
+        apeTopics: ["1.1", "1.2", "1.3", "1.4", "4.2"]
+      },
+      {
+        id: 16,
+        unit: "Practice Management & Professional Conduct",
+        titleEn: "Risk Management",
+        titleZh: "全面風險管理與設計安全 (Safety in Design)",
+        regCriteria: "Be able to apply risk management and mitigation strategies across architectural services - including safety in design, project risk, requirement for resilience from the impacts of climate change and appropriate insurances.",
+        notesZh: "風險管理包含減緩（Mitigation，消除或降低風險）與調適（Adaptation，提升對叢林大火、洪水等氣候變遷的韌性）。依據 WHS 法規，建築師在設計階段即負有「設計安全（Safety in Design）」法定義務，須識別未來施工、維護與清潔人員的潛在危害並予以控制。",
+        exampleZh: "應用風險矩陣（Risk Matrix）或 SWOT 分析評估專案風險，例如依據 AS 3959 評估叢林大火攻擊等級（BAL rating）並參與 Safety in Design 風險審查。",
+        apeTopics: ["2.4"]
+      },
+      {
+        id: 17,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Caring for Country",
+        titleZh: "守護原住民土地 (Caring for Country)",
+        regCriteria: "Have an understanding of Aboriginal and Torres Strait Islander Peoples' aspirations to care for Country and how these inform architectural design.",
+        notesZh: "儘管受到殖民歷史影響，原住民對其傳統土地（Country）的健康與未來仍保有深厚責任與願景。建築師應從專案啟動期就支持這些願景，同時體認社群可能面臨「諮詢疲勞（Consultation Fatigue）」，應像對待其他專業顧問一樣為知識持有者編列合理諮詢預算。",
+        exampleZh: "撰寫回應任務書（Return Brief）時，納入與專案相關的原住民社群對土地的願景，說明 Caring for Country 活動如何引導建築空間與景觀設計。",
+        apeTopics: ["1.4"]
+      },
+      {
+        id: 18,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Iterative Concept Design Processes",
+        titleZh: "迭代式概念設計流程",
+        regCriteria: "Be able to apply creative imagination, design precedents, research, emergent knowledge and critical evaluation in formulating and refining concept design options, including the exploration of three-dimensional form and spatial quality.",
+        notesZh: "概念設計是測試想法並為環境、社區與 Country 發聲的關鍵階段。透過與業主及利害關係人的反覆迭代溝通（Design Charrettes），將內隱知識轉化為具體空間方案，並以面積表、蘊含碳試算與回饋機制優化設計。",
+        exampleZh: "準備多組概念設計方案，針對任務書、預算、基地分析、法規與環境目標進行評估比較，最終彙整成完整的概念設計報告（Concept Design Report）。",
+        apeTopics: ["2.2", "2.5"]
+      },
+      {
+        id: 19,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Project Feasibility Assessments",
+        titleZh: "專案可行性評估",
+        regCriteria: "Be able to identify, analyse and evaluate client project requirements and objectives using qualitative and quantitative methods and, where required by the terms of engagement, to assist cost estimators in determining project feasibility/viability.",
+        notesZh: "可行性研究協助業主在投入大筆資金前評估基地的開發潛力與財務可行性，涵蓋土地分區與建築量體限制（Building Envelope）、地形與基礎設施限制、洪水與火災等環境風險，以及不同建築類型的面積與初估造價比較。",
+        exampleZh: "編制可行性研究報告（Feasibility Study），透過比較面積表（Comparative Area Schedules）與建築量體配置圖，協助工料測量師（QS）判斷專案財務可行性。",
+        apeTopics: ["2.5", "4.3"]
+      },
+      {
+        id: 20,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Project Budgets",
+        titleZh: "評估法規與環境對預算及工期的影響",
+        regCriteria: "Be able to assess project budget and timeframe against project requirements and objectives, relevant legislation, statutory planning requirements, building codes and standards.",
+        notesZh: "法規與基地條件會直接衝擊預算與時程。例如：位於叢林大火易發區（Bushfire-prone area）不僅會延長規劃審批時間，依 AS 3959 提高防火等級（BAL）也會顯著增加營建成本；分期開發則需要多次建築許可申請。",
+        exampleZh: "識別特定法規或建築規範對專案造成的額外成本與工期影響（如 BAL 防火等級或多重政府機關整合審批），並向業主提出預算與時程預警。",
+        apeTopics: ["2.5", "3.1", "4.3"]
+      },
+      {
+        id: 21,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Establishing Project Budgets",
+        titleZh: "建立專案預算與造價估算免責聲明",
+        regCriteria: "Be able to apply project budgets, or work with quantity surveyor to establish project budgets, based upon understanding of cost planning, value management and factors influencing project cost relevant to the project type and scale.",
+        notesZh: "詳細造價估算最好交由工料測量師（QS）執行。若建築師依合約提供「可能造價意見（Opinion of Probable Cost）」，必須明確說明計算基準（是否含 GST、是否含預備金 Contingency、是否僅為營建工程費 Cost of Works），附上充分的免責聲明（Caveats），並確認符合 PI 保險規定。",
+        exampleZh: "提供清楚的面積表與材料規格說明以協助 QS 建立預算，或根據造價回饋進行價值工程（Value Management）方案調整並向業主說明對需求的影響。",
+        apeTopics: ["4.3"]
+      },
+      {
+        id: 22,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Conflicts of Interest",
+        titleZh: "利益衝突的識別與管理",
+        regCriteria: "Identify and manage risks arising from real or perceived conflict of interests.",
+        notesZh: "根據各州建築師法與招標準則 AS 4120，建築師必須誠實正直，一旦發現「實際（Real）」或「潛在/觀感上（Perceived）」的利益衝突（例如建築師與投標承包商有親屬或財務關係），必須立即向業主書面揭露。",
+        exampleZh: "明確界定何謂實際與觀感上的利益衝突，並說明在招標評選（Contractor Selection）或顧問聘任階段遇到衝突時的法定揭露與迴避程序。",
+        apeTopics: ["2.4", "4.2"]
+      },
+      {
+        id: 23,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Return Brief",
+        titleZh: "撰寫回應任務書 (Return Brief)",
+        regCriteria: "Be able to prepare a return brief for approval by the client and relevant stakeholders in response to a client brief and any areas of deviation or non-compliance.",
+        notesZh: "Return Brief 是建築師對業主原始需求的專業回應與批判性分析，內容包含業主願景、永續目標、基地法規限制、空間機能需求及團隊架構。在 D&C 採購中，它常成為合約核心文件「業主專案需求書（Principal's Project Requirements, PPR）」。每個里程碑均需業主簽核確認。",
+        exampleZh: "撰寫一份完整的 Return Brief，主動標示出業主原始需求與基地法規或預算之間存在偏差（Deviation）或不合規（Non-compliance）之處，並取得業主書面批准。",
+        apeTopics: ["2.2", "3.1"]
+      },
+      {
+        id: 24,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Project Development Options",
+        titleZh: "專案開發方案研擬與評估",
+        regCriteria: "Be able to prepare and analyse project development options in response to a project brief - its objectives, budget, user intent and built purpose, risk and timeframes, including environmental sustainability considerations.",
+        notesZh: "透過多維度研究（法規、預算、使用者意圖、風險、時程與永續目標），發展多個可行的開發方案並進行客觀比選，進而收斂為成熟的概念設計。",
+        exampleZh: "針對特定任務書與預算限制製作多套可行性研究方案，利用比較面積表與使用者需求檢核表（User Group Checklists）評估各方案優劣。",
+        apeTopics: ["2.5", "4.3"]
+      },
+      {
+        id: 25,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "History and Theory of Architecture",
+        titleZh: "建築歷史與理論的應用",
+        regCriteria: "Be able to draw on knowledge from the history and theory of architecture as part of preliminary design research and when developing the conceptual design.",
+        notesZh: "此項指標不僅限於古蹟文化資產專案，而是要求建築師在所有專案中運用建築史論、類型學（Typology）、空間演變與材料構造歷史作為設計推演的知識基礎。",
+        exampleZh: "在概念設計研究圖說與草圖中，運用歷史與當代建築先例（Precedents）及類型學分析來回應基地的社會文化脈絡。",
+        apeTopics: ["1.3", "2.5"]
+      },
+      {
+        id: 26,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Site, Cultural and Contextual Analysis",
+        titleZh: "基地、文化與環境脈絡綜合分析",
+        regCriteria: "Be able to undertake site, cultural and contextual analysis as part of preliminary design research.",
+        notesZh: "必須整合三個維度的分析：1. 基地物理分析（氣候、日照、風向、水文、地形、土壤）；2. 文化分析（First Nations 土地連結、多元文化社群價值與生活型態）；3. 脈絡分析（歷史發展、都市紋理、周邊建築風貌與法規框架）。",
+        exampleZh: "在 Return Brief 或概念設計報告中，系統化呈現物理、文化與脈絡三方面的調查成果，並轉化為具體的設計準則（Design Criteria）。",
+        apeTopics: ["1.4", "2.5"]
+      },
+      {
+        id: 27,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "First Nations Engagement Processes (Conceptual Design)",
+        titleZh: "將原住民世界觀融入概念設計",
+        regCriteria: "Understand how to embed the knowledge, worldviews and perspectives of Aboriginal and Torres Strait Islander Peoples, shared through engagement processes, into the conceptual design in a meaningful, respectful and appropriate way.",
+        notesZh: "原住民的世界觀源於與土地互惠共生的悠久歷史，且各族群之間存在差異。建築師需透過積極傾聽與尊重，將透過參與過程分享的知識（Ways of knowing, being and doing）真誠地轉譯進空間設計中，而非流於表面裝飾。",
+        exampleZh: "在參與計畫中設計與當地原住民社群共同設計（Co-design）的機制，並展示如何將其世界觀與土地故事轉化為概念設計的空間語彙。",
+        apeTopics: ["1.4"]
+      },
+      {
+        id: 28,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Preliminary Design Research",
+        titleZh: "跨學科前期設計研究",
+        regCriteria: "Be able to draw on knowledge from building sciences and technology, environmental sciences and behavioural and social sciences as part of preliminary design research and when developing the conceptual design to optimise the performance of the project.",
+        notesZh: "建築師應整合建築科學技術、環境科學以及行為與社會科學的研究成果，建立可量化的設計性能準則，並在概念階段反覆測試設計方案以優化整體表現。",
+        exampleZh: "將熱舒適度、使用者行為模式及環境科學研究納入 Return Brief 的設計準則，並以此評估概念設計選項。",
+        apeTopics: ["1.5", "2.3"]
+      },
+      {
+        id: 29,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Evaluation of Design Options",
+        titleZh: "基於文化與社群價值的設計方案評估",
+        regCriteria: "Be able to develop and evaluate design options in terms of the heritage, cultural and community values embodied in the site, and in relation to project requirements.",
+        notesZh: "評估設計方案時，不能只看基地物理條件與業主需求，還須審視方案對多元文化社群、弱勢族群及歷史遺產的影響，確保設計促進社會公平與包容（Social Equity & Inclusion），而非加劇空間不平等。",
+        exampleZh: "在設計說明書（Design Statements）與基地分析文件中，批判性評估不同設計方案對當地歷史文化價值與社區多元族群的影響。",
+        apeTopics: ["1.3", "1.4"]
+      },
+      {
+        id: 30,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Project Siting",
+        titleZh: "建築配置與選址策略",
+        regCriteria: "Be able to explore options for siting a project, including integrating information and analysis of relevant cultural, social and economic factors.",
+        notesZh: "最佳建築配置需綜合考量地形、土壤污染、氣候風險（洪水與叢林大火）、日照通風、無障礙動線、原住民文化敏感區、視覺景觀，以及施工期間與日後維護的車輛進出經濟性。",
+        exampleZh: "繪製多方案基地配置分析圖（Site Analysis Diagrams），比較不同量體擺放位置在環境、文化、法規與施工維護成本上的優劣。",
+        apeTopics: ["2.5"]
+      },
+      {
+        id: 31,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Environmental Sustainability",
+        titleZh: "環境永續與全生命週期影響整合",
+        regCriteria: "Be able to identify, analyse and integrate information relevant to environmental sustainability - such as energy and water consumption, resources depletion, waste, embodied carbon and carbon emissions - over the life cycle of a project.",
+        notesZh: "建築在原料開採、營運耗能到拆除廢棄物階段都會產生環境衝擊。透過生命週期評估（LCA，依循 ISO 14040/14044），系統化評估能源、水資源、資源耗竭、廢棄物與碳排放，並將其整合進專案需求。",
+        exampleZh: "在設計報告或 PPR 文件中，針對專案全生命週期的能源、水資源、廢棄物與碳排放設定評估指標，並整合永續顧問的模擬數據。",
+        apeTopics: ["1.5"]
+      },
+      {
+        id: 32,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Planning Principles / Statutory Planning Requirements",
+        titleZh: "都市計畫原則與法定規劃控制應用",
+        regCriteria: "Be able to apply planning principles and statutory planning requirements to the site and conceptual design of the project.",
+        notesZh: "必須查詢基地最新的州政府與地方議會（Local Council）規劃控制（如土地使用分區 Zoning、限高 Height、容積率 FSR、退縮 Setbacks、深層土壤綠化率 Deep Soil、文化遺產及原生生物多樣性圖層），並與 NCC 規定（如最低樓層淨高）一併檢討。",
+        exampleZh: "取得基地規劃報告（Site Planning Report），並在概念設計方案中精準回應各項法定規劃限制與區域環境控制要求。",
+        apeTopics: ["2.5"]
+      },
+      {
+        id: 33,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Integration of Sustainable Environmental Systems",
+        titleZh: "永續環境系統（水、熱、光、聲）整合",
+        regCriteria: "Be able to investigate, coordinate and integrate sustainable environmental systems - including water, thermal, lighting and acoustics - in response to consultants' advice.",
+        notesZh: "建築師需具備被動式設計（Passive Solar Design）、雨水回收、熱環境、自然採光與聲學控制的整合知識，並及早聘請專業機電、聲學與 ESD 顧問，將技術建議融入概念設計。",
+        exampleZh: "在概念設計方案中整合專業顧問針對水資源、熱舒適、採光與聲學提出的系統建議，並提供比較分析供業主決策。",
+        apeTopics: ["1.5", "4.4"]
+      },
+      {
+        id: 34,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Communication with Stakeholders",
+        titleZh: "針對不同受眾的文化回應式設計簡報",
+        regCriteria: "Communicate conceptual design proposals and associated information to client, stakeholders and communities using appropriate and culturally responsive methods appropriate to different audiences.",
+        notesZh: "向業主、社區或原住民團體簡報時，不僅圖面、模型與視覺化工具要清晰易懂，連「簡報場地的選擇、受邀對象、語言用語與溝通禮儀」都必須具備文化敏感度（Culturally Responsive），必要時可請文化顧問協助。",
+        exampleZh: "說明如何針對不同利害關係人（如一般業主、地方社區、原住民長老）調整簡報策略、視覺媒介與溝通語言。",
+        apeTopics: ["1.4", "2.2", "4.3"]
+      },
+      {
+        id: 35,
+        unit: "Project Initiation & Conceptual Design",
+        titleEn: "Operational and Embodied Carbon",
+        titleZh: "營運碳與蘊含碳評估及淨零路徑",
+        regCriteria: "Be able to assess the operational and embodied carbon implications of materials, components, construction systems and supply chains (including transport) to achieve net zero whole life carbon when developing design concepts. This includes integrating relevant consultant expertise and advising on the impact of chosen materials, components and systems on carbon outcomes.",
+        notesZh: "熟悉 NatHERS、BASIX、Green Star 與 NABERS 等評級工具。實現淨零全生命週期碳排（Net Zero WLC）的原則是「優先大幅削減營運碳與蘊含碳（例如優先考慮舊建築適應性再利用 Adaptive Reuse），最後才考慮碳抵換（Offsets）」。規範材料時須註明產地與技術參數，防止施工階段被不當替換。",
+        exampleZh: "在設計方案中整合顧問與供應商數據，比較不同結構與材料對營運碳及蘊含碳的影響，提出邁向淨零碳排的具體路徑。",
+        apeTopics: ["1.5"]
+      },
+      {
+        id: 36,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Engagement with First Nations Peoples (Detailed Design)",
+        titleZh: "細部設計階段的持續原住民參與與土地健康",
+        regCriteria: "Be able to apply creative imagination, design precedents, emergent knowledge, critical evaluation and continued engagement with Aboriginal and Torres Strait Islander Peoples to produce a coherent project design. This should be resolved in terms of supporting health and wellbeing outcomes for Country, site planning, formal composition, spatial planning and circulation as appropriate to the project brief and all other factors affecting the project.",
+        notesZh: "與原住民的參與必須從概念延續到細部設計與施工，絕非「勾選應付（Box-ticking）」或僅放一件原住民藝術品。細部設計階段應在基地配置、動線、植栽生態修復及材料色彩上促進 Country 與人的健康福祉，並將知識持有者的諮詢費用納入專案預算。",
+        exampleZh: "展示已解決的細部設計圖說，說明如何透過持續參與，在材料選擇、景觀生態修復與空間動線上體現對當地 Country 文化敏感度的尊重。",
+        apeTopics: ["1.4"]
+      },
+      {
+        id: 37,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Documentation Appropriate for Construction",
+        titleZh: "編制符合施工需求的完整施工圖說 (IFC)",
+        regCriteria: "Be able to produce timely, accurate, complete and comprehensible documentation of the design so that it can be constructed.",
+        notesZh: "核發施工圖（Issued for Construction, IFC）必須具備足夠深度、無歧義且與各專業顧問圖說完全整合（跨圖號交叉索引），使總承包商能準確報價訂料、分包商能製作大樣圖並按圖施工。出圖前必須經過嚴格的品管核對。",
+        exampleZh: "編制完整的 IFC 施工圖集、規範書（Specifications）與明細表（Schedules，如門窗表、天花反射圖 RCP、法定標示牌表），並進行出圖前品管審查。",
+        apeTopics: ["2.3"]
+      },
+      {
+        id: 38,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Value Management Processes",
+        titleZh: "價值工程 (Value Management) 與預算工期控管",
+        regCriteria: "Be able to work within budget and time constraints while maintaining the defined project design intent. This includes participating in value management processes where engaged to do so.",
+        notesZh: "建築師有義務在業主預算與工期內完成設計並隨時通報進度。當造價超支需要進行價值工程（VM，依循 AS 4183）時，建築師應巧妙調整工法或材料以降低全生命週期成本，同時堅守核心設計意圖（Design Intent）與品質，並向業主說明各項調整的利弊。",
+        exampleZh: "根據 QS 的造價超支回饋，提出數個價值工程替代方案，量化成本節省幅度並說明對空間品質與使用需求的影響。",
+        apeTopics: ["3.1", "4.3"]
+      },
+      {
+        id: 39,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Material Selections / Structural and Construction Systems",
+        titleZh: "材料、結構與構造系統整合",
+        regCriteria: "Be able to integrate the material selection, structural and construction systems established in the conceptual design into the detailed design and documentation.",
+        notesZh: "結構系統的選定會連鎖影響樓層淨高、設備穿樑位置、外牆帷幕固定方式、隔熱層與防水細部。設計發展（Design Development）需要透過多輪顧問圖說套繪與協調，將方案從概念推進至精確構造。",
+        exampleZh: "在細部設計圖說中評估並整合結構、機電顧問與材料供應商的技術資訊，解決外牆、防水與結構接口的構造細節。",
+        apeTopics: ["2.3", "4.4"]
+      },
+      {
+        id: 40,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Design Presentations to Stakeholders",
+        titleZh: "細部設計簡報與階段核准獲取",
+        regCriteria: "Be able to resolve and present a coherent detailed design solution within necessary timeframes to obtain client and stakeholder approvals.",
+        notesZh: "在細部設計結束前，建築師必須在預定時程內透過清晰邏輯的圖紙、3D 模型、材料樣板與合規報告向業主簡報，並取得書面核准後才能進入下一階段，同時告知業主若延遲核准對工期的影響。",
+        exampleZh: "整理細部設計階段的交付文件清單並向業主進行系統化簡報，取得進入施工圖或招標階段的正式書面核准。",
+        apeTopics: ["2.2"]
+      },
+      {
+        id: 41,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Consultant Coordination",
+        titleZh: "專業顧問圖說整合與衝突檢測",
+        regCriteria: "Be able to coordinate and integrate input from specialists and consultants into the detailed design and documentation.",
+        notesZh: "建築師負責統整結構、機電、消防、無障礙等各專業顧問的圖說並解決彼此衝突。若採用 BIM 進行協作，應事先簽訂 BIM 執行協議以明確各顧問的建模責任與碰撞檢測（Clash Detection）流程。",
+        exampleZh: "製作整合各顧問資訊的建築圖說，例如標示機電穿孔的混凝土放樣圖（Concrete Setout Drawings）、整合所有設備與檢修孔的天花反射圖（RCP）或 BIM 碰撞檢測報告。",
+        apeTopics: ["4.4"]
+      },
+      {
+        id: 42,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Planning Applications",
+        titleZh: "編制與遞交規劃許可申請 (DA)",
+        regCriteria: "Be able to prepare planning applications that comply with planning regulations.",
+        notesZh: "依循主管機關網站規定的格式與檢核表編制規劃申請文件（Development Application, DA），整合規劃顧問與其他專業報告。遞交前**必須取得業主與土地所有權人的書面同意**，並在審批期間回覆機關的補件要求（RFI）。",
+        exampleZh: "編制符合地方政府規劃法規的 DA 申請圖說與規劃說明書（Planning Report），並在取得業主書面簽署後正式送件。",
+        apeTopics: ["2.5"]
+      },
+      {
+        id: 43,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Early Contractor Involvement",
+        titleZh: "承包商早期介入 (ECI) 協作",
+        regCriteria: "Be able to collaborate with nominated contractors early in the documentation process to identify key construction methodology opportunities and constraints.",
+        notesZh: "ECI 讓承包商在設計階段就針對可施工性（Buildability）、施工分期、長交期設備（Long-lead items）採購及造價提供建議（常見於 GMP、CM 或 MC 合約）。建築師需在專案計畫與設計費中預留 ECI 協調工時，並維持明確的指令鏈，所有設計變更仍須經業主批准。",
+        exampleZh: "說明在 ECI 採購模式下，建築師如何調整服務流程與承包商協作，並確保業主的設計願景與決策權不受損害。",
+        apeTopics: ["4.1"]
+      },
+      {
+        id: 44,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Consultants",
+        titleZh: "專業顧問與供應商的協調溝通",
+        regCriteria: "Maintain effective and clear communication in the coordination of relevant consultants, manufacturers and suppliers as required under the terms of engagement.",
+        notesZh: "建築師必須清楚界定自身與各專業顧問之間的責任邊界（Lines of Demarcation），使用精準的營建術語進行溝通，並妥善管理廠商與供應商提供的技術資訊。",
+        exampleZh: "提供顧問協調會議紀錄（Coordination Meeting Minutes）以及建築師對顧問圖說進行審閱標註（Mark-ups）的實務範例。",
+        apeTopics: ["4.4"]
+      },
+      {
+        id: 45,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Quality and Performance Standards",
+        titleZh: "材料品質性能標準與供應鏈對 Country 的影響",
+        regCriteria: "Be able to nominate and integrate quality and performance standards with regard to selected materials, finishes, fittings, components and systems, considering the impact on Country and the environment, and the whole life carbon impact of the project. This includes integrating life cycle assessments and other expertise and advice from consultants.",
+        notesZh: "材料規格書不僅要符合 NCC、澳洲標準及 NatHERS/WERS 節能標章，更需從原住民世界觀出發：萬物皆來自土地（Country）。建築師應像審查防火與隔音等級一樣，盡職調查材料的開採來源與供應鏈是否對環境或文化造成傷害。",
+        exampleZh: "在材料與設備規範中整合 LCA 數據與性能標準，並具體說明所選材料對環境、全生命週期碳排及 Country 的影響。",
+        apeTopics: ["1.5", "2.3"]
+      },
+      {
+        id: 46,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Project Documentation",
+        titleZh: "符合合約、採購與審批條件的專案文件",
+        regCriteria: "Be able to produce project documentation that meets the requirements of the contract and procurement procedure, and complies with regulatory controls, building standards and codes.",
+        notesZh: "圖說深度需匹配採購模式。例如在 D&C 模式下，招標圖可能僅需達到概念性 70% 深度，此時建築師應善用性能規範（Performance Specifications）、先例圖片與數據表來鎖定品質標準，避免過度繪製施工大樣而承擔不必要風險。",
+        exampleZh: "根據所選定的採購流程與規劃許可條件，編制相應深度的模型、圖紙、規範書、明細表與合規報告。",
+        apeTopics: ["2.3", "4.1"]
+      },
+      {
+        id: 47,
+        unit: "Detailed Design & Construction Documentation",
+        titleEn: "Accurate Documents",
+        titleZh: "準時交付準確無歧義的專案文件",
+        regCriteria: "Be able to complete and communicate on-time, accurate documents for relevant stakeholders, including drawings, models, specifications, schedules, and construction documentation.",
+        notesZh: "各州行為準則均要求建築師出具「準確、真實且無歧義」的文件，模糊不清的圖說容易導致施工糾紛與專業疏失索賠。建築師須依 CAA 範圍合理估算製圖時間並落實品管複核。",
+        exampleZh: "依據專案排程完成圖說編制，執行出圖前品質審查（Quality Review），並保留完整的文件溝通與確認紀錄。",
+        apeTopics: ["2.3", "3.1"]
+      },
+      {
+        id: 48,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Procurement Method Implications for Project Delivery",
+        titleZh: "依據採購模式建立專案管理系統",
+        regCriteria: "Be able to select and implement project administration systems, based upon an assessment of the selected procurement methods and its implications on project delivery.",
+        notesZh: "不同的營建合約（如傳統 ABIC 總價合約 vs D&C 合約）賦予建築師截然不同的權責與義務。建築師必須根據合約條款建立對應的專案管理流程、表單與追蹤系統以控管風險。",
+        exampleZh: "說明不同採購模式對圖說結構與交付方式的影響，並建立符合該合約義務的專案管理流程圖與標準表單。",
+        apeTopics: ["3.1", "4.1"]
+      },
+      {
+        id: 49,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Project Team Structures",
+        titleZh: "配置全套或部分服務的專案團隊架構",
+        regCriteria: "Be able to implement project team structures necessary to deliver a full suite of professional services or partial services appropriate to the selected procurement process.",
+        notesZh: "建築師須根據專案複雜度、採購模式（全套服務或部分服務）與時程，配置具備相應經驗的團隊成員，明確劃分各階段的角色、職責與溝通回報機制。",
+        exampleZh: "繪製專案團隊組織架構圖（Organisational Chart），界定每位成員從概念設計到施工階段的職責與權限。",
+        apeTopics: ["3.1"]
+      },
+      {
+        id: 50,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Continued Engagement with First Nations Peoples",
+        titleZh: "施工與交付階段的持續原住民參與",
+        regCriteria: "Be able to continue engagement with relevant Aboriginal and Torres Strait Islander Peoples throughout all stages of the project and its delivery in a meaningful, respectful and appropriate way.",
+        notesZh: "與原住民的參與絕不能在概念設計結束後就中斷，而應貫穿施工與完工交付全過程。可建立正式的更新匯報機制，甚至編制「文化專案日誌（Cultural Project Diary）」，將專案中學習到的文化知識回饋給知識持有者與未來建築使用者。",
+        exampleZh: "在品管系統中嵌入從頭到尾追蹤原住民參與的機制，並在施工期間持續向傳統守護者匯報進度與共同慶祝里程碑。",
+        apeTopics: ["1.4", "2.2", "2.4", "4.1", "4.3", "5.4"]
+      },
+      {
+        id: 51,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Contractor Selection",
+        titleZh: "依循 AS 4120 執行承包商招標與評選",
+        regCriteria: "Be able to provide advice to clients and lead (or contribute to) the process of selecting a qualified contractor in accordance with the agreed procurement method and construction contract.",
+        notesZh: "招標過程必須公平、透明且符合《澳洲招標準則 AS 4120-1994》。建築師需協助篩選合格投標商、確保招標文件術語與施工合約一致、進行標單核對（Tender Reconciliation）以確認無漏項或不符合規定的保留條款，並撰寫評標報告供業主決策。",
+        exampleZh: "擬定合格投標商名單、主持符合 AS 4120 的招標程序、編制標單比較與調節表（Tender Reconciliation），並向業主提交決標建議報告。",
+        apeTopics: ["4.2"]
+      },
+      {
+        id: 52,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Contractual Relationship Defined by Procurement Method",
+        titleZh: "理解不同採購模式下的合約關係與更替 (Novation)",
+        regCriteria: "Be able to apply the principles and mechanisms implicit in the selected procurement method and associated construction contract(s), based on an understanding of the implications of differing contractual relationships.",
+        notesZh: "不同採購模式會重塑業主、建築師與承包商之間的合約關係。例如在 D&C 的「更替（Novation）」模式下，建築師在設計階段受聘於業主，但到了施工階段合約會更替轉移給總承包商，此時建築師的忠誠義務對象與角色將發生根本轉變。",
+        exampleZh: "分析不同採購模式的風險分配，並具體說明 Novation 對建築師與業主之間合約關係、獨立性及 PI 保險的影響。",
+        apeTopics: ["5.1"]
+      },
+      {
+        id: 53,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Advice to Client on Procurement Methods",
+        titleZh: "向業主分析採購模式對成本、工期、品質與生命週期的影響",
+        regCriteria: "Be able to provide advice to clients on the impact of a selected procurement method on cost, time, life cycle implications and quality control during the construction phase.",
+        notesZh: "向業主建議採購策略時，需全面權衡：工期緊迫度、造價確定性、業主對設計品質的控制權、業主經驗、社區與法規協調需求、分期開發彈性，以及「將風險分配給最有能力管理的一方」的原則。",
+        exampleZh: "編制一份採購策略評估報告，依據業主設定的權重指標，比較傳統總價合約與 D&C 合約在品質控管與全生命週期影響上的優劣。",
+        apeTopics: ["1.5", "5.3"]
+      },
+      {
+        id: 54,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Periodic Site Visits",
+        titleZh: "定期工地視察與品質監督",
+        regCriteria: "Be able to monitor construction progress and quality as required under the provisions of the construction contract, which may include site visits.",
+        notesZh: "定期工地視察（Periodic Site Visits）是建築師履行注意義務（Duty of Care）的重要環節，目的是在隱蔽工程被覆蓋前檢查施工是否大致符合合約圖說，並核實承包商請款的工程進度。注意：建築師不負責工地施工安全管理（那是承包商的責任），但若發現嚴重安全隱患應立即指出。",
+        exampleZh: "說明工地視察的標準作業流程、如何向承包商與業主通報品質問題，以及在懷疑隱蔽工程有缺陷時依據合約指令「開挖/拆開檢查（Open up the works）」的程序。",
+        apeTopics: ["5.1", "5.2", "5.3"]
+      },
+      {
+        id: 55,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Record Keeping and Document Control",
+        titleZh: "施工階段文件管制、版次追蹤與檔案保存",
+        regCriteria: "Be able to apply appropriate and consistent systems for record keeping, document control and revision status during the construction phase.",
+        notesZh: "施工階段所有圖面修改必須賦予唯一版次編號（Revision Letter/Number）並用雲朵線（Clouding）標示變更處。每次發圖均須附帶「文件發送單（Document Transmittal）」，載明專案名稱、發圖日期、圖號版次、發圖目的（如 For Construction）及收件人清單，作為日後防範專業疏失索賠的關鍵證據。",
+        exampleZh: "建立邏輯清晰的電子歸檔系統，並在施工期間規範使用文件發送單（Transmittals）與圖紙版本登記表。",
+        apeTopics: ["2.4", "3.4"]
+      },
+      {
+        id: 56,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Identification of Defects",
+        titleZh: "施工缺失認定、整改追蹤與材料替代 (Substitutions) 審核",
+        regCriteria: "Be able to apply appropriate and consistent systems for identification of defects, rectifications and approval of substitutions.",
+        notesZh: "缺失（Defects）是指不符合合約圖說、NCC、澳洲標準或施工品質不良的工程（不含正常磨損）。缺失清單（Snag List）須記錄日期、位置、嚴重度、照片與整改責任。審核承包商提出的「材料替代（Substitution）」時，必須嚴格審查其性能、認證與保固是否至少達到「同等品（Like for Like）」，超出建築師專業範圍（如結構或消防設備）必須轉交該領域顧問審核。",
+        exampleZh: "建立缺失檢查與追蹤登記表，並說明在審核承包商材料替代申請時，如何進行技術比對與顧問會簽流程。",
+        apeTopics: ["5.1", "5.2", "5.3"]
+      },
+      {
+        id: 57,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Contract Administration",
+        titleZh: "施工合約管理核心職能 (雙重角色與各項認證)",
+        regCriteria: "Be able to apply relevant processes required for certification of monetary progress claims, project variations, extensions of time, project instructions, and requests for information, practical completion or other administrative functions explicit in the selected procurement method and associated construction contract.",
+        notesZh: "【APE 最核心高頻考點】擔任合約管理員（Contract Administrator / Superintendent）具有**雙重角色（Dual Role）**：發出指令（Instructions）時作為「業主的代理人（Agent of Principal）」；但在評估金額、進度款、變更設計（Variations）、展延工期（EOTs）與簽發實質完工證書（Practical Completion）時，必須作為**「獨立公正的第三方認證人（Independent Certifier）」**，嚴格依合約時限與公平原則行事，不得偏袒業主。評估 EOT 時須確認延誤是否影響「要徑（Critical Path）」。",
+        exampleZh: "依標準施工合約（如 ABIC）處理進度款認證（含保留金 Retention 與場外未固定材料款項）、評估變更設計報價、審核影響要徑的 EOT 申請，以及簽發實質完工與最終證書。",
+        apeTopics: ["5.3"]
+      },
+      {
+        id: 58,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Contract Documents for Contract Completion",
+        titleZh: "合約簽署與竣工交付文件彙整",
+        regCriteria: "Complete documentation - including specifications, drawings, schedules, reports, certification and approvals - and other project information for issue to the client and relevant authorities, as required under the construction contract and relevant building and planning codes.",
+        notesZh: "建築師需確保施工合約簽署前所有合約附件齊全；在專案竣工交付時，則須彙整「竣工圖（As-built Documentation）」、各項保固書（Warranties）、設備操作與維護手冊（O&M Manuals）及法定完工認證，移交給業主與主管機關以取得使用許可（Occupancy Permit）。",
+        exampleZh: "編制一份品管檢核表，列出竣工交付階段須向業主與建築審批官（Building Surveyor）提交的所有法定文件與保固書。",
+        apeTopics: ["5.4"]
+      },
+      {
+        id: 59,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Preparing and Recording Documentation",
+        titleZh: "全流程文件紀錄保存與風險防範",
+        regCriteria: "Understand and mitigate risks associated with preparing and recording documentation.",
+        notesZh: "依各州建築師法，建築師必須妥善保存所有服務紀錄，包含往來信函、業主指令、會議紀錄（Minutes）、同期工作筆記（Contemporaneous File Notes）、各版圖說、工地照片、專案日誌、財務交易與内部品管檢核表，以防範合約爭議與過失索賠。",
+        exampleZh: "說明事務所如何透過品質保證系統規範專案紀錄的保存年限、歸檔格式與內部審核留痕，以降低執業法律風險。",
+        apeTopics: ["2.4", "5.4"]
+      },
+      {
+        id: 60,
+        unit: "Design Delivery & Construction Phase Services",
+        titleEn: "Post Occupancy Evaluation",
+        titleZh: "使用後評估 (POE) 與生命週期檢討",
+        regCriteria: "Apply appropriate methodologies for undertaking post occupancy evaluations and life cycle assessment where required under terms of engagement.",
+        notesZh: "使用後評估（POE）通常在建築物入駐後 6 至 12 個月進行，透過基準化的使用者問卷與能耗實測，系統化評估建築是否達成原定設計與永續目標。為確保客觀性，POE 最好由獨立第三方專家執行，且須在最初的 CAA 中預先約定此項服務。",
+        exampleZh: "參與由專家主導的 POE 專案，蒐集原始設計文件與現場使用數據並進行基準比對分析，作為未來事務所設計改善的依據。",
+        apeTopics: ["5.4"]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 22 張高頻核心術語閃卡 (NSCA Explanatory Notes pp. 12-26)
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      {
+        id: "FC01",
+        category: "Understanding Country",
+        termEn: "Country & Caring for Country",
+        termZh: "原住民土地世界觀與守護土地",
+        prompt: "在澳洲建築語境中，為何 'Country' 首字母大寫，且與一般環境保護（Environment）有何不同？",
+        defEn: "Country is a holistic worldview incorporating human, non-human and all complex systems connecting them, including place, Law, lore, language, spirit and kin.",
+        defZh: "大寫的 Country 是原住民的整體世界觀，涵蓋人、非人生物、精神、祖訓（Law/lore）與血緣連結。原住民視自己為 Country 的一部分，傷害 Country 即直接傷害原住民的身分與尊嚴。",
+        examTip: "Caring for Country 是原住民延續數萬年的土地管理實踐，並非一般西方意義的景觀綠化。"
+      },
+      {
+        id: "FC02",
+        category: "Understanding Country",
+        termEn: "Cultural Safety vs Cultural Competence",
+        termZh: "文化安全 vs 文化勝任力",
+        prompt: "區分 Cultural Competence 與 Cultural Safety 在專案參與中的不同角色。",
+        defEn: "Cultural competence is the values and behavioural skills enabling ethical cross-cultural participation. Cultural safety is an environment safe for all people with no denial of identity.",
+        defZh: "Cultural Competence 是建築師自身的跨文化態度與技能；Cultural Safety 則是最終營造出的「安全結果」——讓原住民及多元社群在互動中感到身分被尊重、不被貶低或邊緣化。",
+        examTip: "文化不安全可能源自個人偏見，也可能源自事務所僵化的行政程序。"
+      },
+      {
+        id: "FC03",
+        category: "Understanding Country",
+        termEn: "Vouching & Knowledge Holders",
+        termZh: "文化引薦機制與知識持有者",
+        prompt: "建築師該如何合法且合乎禮儀地接觸當地原住民社群？誰有權代表土地發言？",
+        defEn: "Knowledge Holders / Traditional Custodians are decided by the community (not self-appointed). Vouching uses cultural translators or relational guides to introduce you appropriately.",
+        defZh: "知識持有者（Knowledge Holders）由社群內部決定，絕非自封。Vouching 是透過深耕社區的「文化轉譯者或關係引導人」進行雙向引薦，確認建築師的品格與誠意。",
+        examTip: "諮詢 Knowledge Holders 應比照專業技術顧問編列合理費用，不可要求免費提供知識。"
+      },
+      {
+        id: "FC04",
+        category: "Understanding Country",
+        termEn: "ICIP (Indigenous Cultural & Intellectual Property)",
+        termZh: "原住民文化與智慧財產權",
+        prompt: "建築師將原住民故事或圖騰融入設計時，誰擁有文化知識的著作權？",
+        defEn: "ICIP refers to the rights of First Nations Peoples to protect their heritage and culture. Architects hold design copyright, NOT authorship of cultural knowledge.",
+        defZh: "澳洲目前尚無單一 ICIP 專法，主要透過版權法及合約協議保護。建築師僅對繪製的圖紙擁有設計版權，原住民文化知識的著作權永遠歸屬於原住民社群。",
+        examTip: "未經授權擅自使用原住民文化元素構成「文化挪用（Cultural Appropriation）」，違反 PC 15。"
+      },
+      {
+        id: "FC05",
+        category: "Understanding Country",
+        termEn: "Law (Capital L) vs lore vs law",
+        termZh: "原住民祖法 (Law)、傳統故事 (lore) 與殖民成文法 (law)",
+        prompt: "NSCA 文件第 15 頁如何區分大寫 Law、小寫 law 與 lore？",
+        defEn: "Capital 'L' Law refers to laws and customs set out in the Dreaming (unchangeable by humans). 'lore' is tradition passed via story/song. Lowercase 'law' is imported statutory law.",
+        defZh: "大寫 Law 是創世夢時代（Dreaming）定下的大地法則，人類不可更改；lore 是透過歌謠與故事代代相傳的傳統知識；小寫 law 則是澳洲現行的聯邦與各州成文法規。",
+        examTip: "這是 2021 NSCA 新增的高頻概念題，務必記住大小寫的精確含義。"
+      },
+      {
+        id: "FC06",
+        category: "Sustainability & WLC",
+        termEn: "Whole Life Carbon (WLC) & EN 15978 Modules",
+        termZh: "全生命週期碳排放與歐標 EN 15978 模組",
+        prompt: "Whole Life Carbon 包含哪兩大部分？EN 15978 的 A、B、C、D 模組分別代表什麼？",
+        defEn: "WLC = Operational Carbon + Embodied Carbon (kgCO2e/m²). EN 15978: A1-A3 Product, A4-A5 Construction, B1-B7 Use (B6 Operational energy), C1-C4 End of life, D Beyond lifecycle.",
+        defZh: "WLC = 營運碳 + 蘊含碳。模組 A 為產品與施工階段（即 Upfront Carbon 前期蘊含碳）；B 為使用階段（B6 為營運能耗）；C 為拆除廢棄階段；D 為回收再利用的額外效益（需單獨報告）。",
+        examTip: "Upfront Carbon（A1-A5）在建築完工瞬間就已產生且不可逆，因此早期設計減碳最關鍵。"
+      },
+      {
+        id: "FC07",
+        category: "Sustainability & WLC",
+        termEn: "Net Zero Whole Life Carbon vs Operational Carbon",
+        termZh: "淨零全生命週期碳排 vs 淨零營運碳",
+        prompt: "達到淨零碳排的正確優先順序是什麼？碳抵換（Offsets）應該何時使用？",
+        defEn: "Maximise reductions in operational and embodied emissions first; use eligible carbon offsets (e.g. Climate Active) only as a last resort.",
+        defZh: "許多標榜「淨零碳」的建築其實只計算了營運碳（模組 B6）。真正的淨零全生命週期碳排必須「優先透過被動設計、舊建築再利用與低碳建材大幅減排，碳抵換僅能作為最後手段」。",
+        examTip: "考試若出現「直接購買碳權抵換即可達成淨零」的選項，必定為錯誤答案。"
+      },
+      {
+        id: "FC08",
+        category: "Practice & Contracts",
+        termEn: "Client Architect Agreement (CAA)",
+        termZh: "業主與建築師委任合約",
+        prompt: "在澳洲執業，開始提供設計服務前必須完成什麼程序？CAA 應包含哪些核心要素？",
+        defEn: "Written agreement on fee, terms and conditions BEFORE commencing work (mandatory under most Architects Acts). Includes scope, brief, budget, procurement, copyright, variations & termination.",
+        defZh: "多數州《建築師法》強制規定動工前須簽署書面合約。常見範本包括 AIA CAA2024、ACA Short Form 及 AS 4122。簽約前須檢查是否含超出 PI 保險範圍的保證條款。",
+        examTip: "即使業主是熟人或要求「先畫個草圖看看」，未簽書面 CAA 就開工仍違反行為準則。"
+      },
+      {
+        id: "FC09",
+        category: "Practice & Contracts",
+        termEn: "Partial Services",
+        termZh: "部分建築服務",
+        prompt: "僅承接「概念設計」或「僅出圖到招標階段」等 Partial Services 有何執業風險？",
+        defEn: "Appointment for only some core services (e.g. design only). Risks include design intent being altered during construction without architect's oversight or taking over another architect's incomplete work.",
+        defZh: "提供部分服務時，建築師無法控制後續施工品質或變更，卻可能被誤認為對整棟建築負責。因此必須在 CAA 中明確界定服務邊界與免責條款（Limits and Exclusions）。",
+        examTip: "若接手前任建築師的專案，必須先確認版權授權（Copyright）並通知原建築師。"
+      },
+      {
+        id: "FC10",
+        category: "Practice & Contracts",
+        termEn: "Moral Rights (Three Components)",
+        termZh: "著作人格權三大權利",
+        prompt: "澳洲《版權法》保障創作者的哪三項 Moral Rights？它們可以賣給業主嗎？",
+        defEn: "1. Right of Attribution (署名權); 2. Right Against False Attribution (禁止不實署名權); 3. Right of Integrity of Authorship (保護作品完整權). Moral rights CANNOT be assigned or sold.",
+        defZh: "著作人格權屬於自然人（建築師個人），永久不可轉讓或出售。即使版權（經濟權利）已轉讓給業主，業主在大幅修改或拆除建築前仍須尊重建築師的人格權。",
+        examTip: "牢記「Copyright 可轉讓/授權；Moral Rights 永遠不可轉讓」。"
+      },
+      {
+        id: "FC11",
+        category: "Practice & Contracts",
+        termEn: "Quality Assurance (QA) vs Quality Control (QC)",
+        termZh: "品質保證 (QA) vs 品質控制 (QC)",
+        prompt: "在建築事務所管理中，QA 與 QC 的核心差異是什麼？",
+        defEn: "QA focuses on preventing defects in the first instance through planned processes and procedures. QC focuses on detecting defects after the fact (e.g. checking drawings before issue).",
+        defZh: "QA 是「事前預防機制」（如建立標準作業程序、員工培訓、設計階段檢核點）；QC 是「事後檢查機制」（如出圖前用紅筆核對圖面錯誤）。兩者共同構成 ISO 9001 品質管理系統（QMS）。",
+        examTip: "APE 考題常問如何減少出圖錯誤，最佳答案是結合 QA 系統流程與 QC 檢核清單。"
+      },
+      {
+        id: "FC12",
+        category: "Risk & Safety",
+        termEn: "Safety in Design (SiD) - 5 Steps",
+        termZh: "設計安全五步驟 (WHS Act)",
+        prompt: "依據澳洲 Model WHS Act，設計師在安全設計（SiD）中負有什麼責任？五個步驟為何？",
+        defEn: "Obligation to design safe places of work (including maintenance, window cleaning, waste collection). 5 Steps: 1. Hazard Identification, 2. Risk Evaluation, 3. Control Measures, 4. Action Plan, 5. Maintenance.",
+        defZh: "設計師必須在設計階段消除或降低建築物在施工、使用及日後維護（如屋頂設備檢修、外牆清潔、垃圾清運）時對人員造成的危害。即使住宅開發案的維護區域也屬於工作場所。",
+        examTip: "控制措施須依循「控制層級（Hierarchy of Control）」：優先消除危害，最後才靠個人防護具。"
+      },
+      {
+        id: "FC13",
+        category: "Risk & Safety",
+        termEn: "Professional Indemnity (PI) Insurance",
+        termZh: "專業責任險 (Claims-Made 索賠制)",
+        prompt: "建築師的 PI 保險與一般汽車保險有何不同？退休或事務所歇業後還需要保險嗎？",
+        defEn: "Covers civil liability for breach of professional duty. Operates on a 'claims-made' basis (policy must be active when the claim is made, not just when the error occurred).",
+        defZh: "PI 保險採用「索賠發生制（Claims-Made Basis）」，即被業主起訴索賠當下必須仍有有效保單，而非僅在畫圖當年有保。因此建築師退休或關停事務所後仍需購買「尾端保險（Run-off Cover）」。",
+        examTip: "一般商業合約中的「Fitness for Purpose（適用性保證）」通常被 PI 保險排除承保，簽約時務必刪除。"
+      },
+      {
+        id: "FC14",
+        category: "Procurement & Cost",
+        termEn: "Novation (in Design & Construct)",
+        termZh: "合約更替（D&C 採購模式）",
+        prompt: "什麼是 Novation？合約更替後，建築師的服務對象與角色會產生什麼變化？",
+        defEn: "A tripartite agreement transferring the architect's contract from the Principal (client) to the D&C Contractor after preliminary design, so the architect completes documentation for the builder.",
+        defZh: "業主先聘請建築師完成概念與規劃申請圖，選定 D&C 承包商後，透過三方更替協議（Novation Deed）將建築師合約轉移給承包商。此後承包商成為建築師的新雇主並支付設計費，建築師不再擔任獨立合約管理員。",
+        examTip: "更替後若承包商要求降低材料規格以省錢，建築師仍須遵守《建築師行為準則》與法規底線。"
+      },
+      {
+        id: "FC15",
+        category: "Procurement & Cost",
+        termEn: "Early Contractor Involvement (ECI)",
+        termZh: "承包商早期介入",
+        prompt: "在什麼情況下適合採用 ECI？它能為專案帶來哪些具體效益？",
+        defEn: "Engaging a contractor early in design to advise on buildability, staging, supply chain, long-lead items and cost certainty (often via GMP, CM or MC contracts).",
+        defZh: "適用於構造複雜、工期緊迫或市場價格波動大的專案。承包商在設計階段即提供可施工性與造價回饋，並可提前訂購長交期設備（如電梯、大型冰水機）或展開早期土方工程。",
+        examTip: "ECI 期間所有涉及設計品質或預算變更的決策，仍必須由業主（Principal）最終批准。"
+      },
+      {
+        id: "FC16",
+        category: "Procurement & Cost",
+        termEn: "Return Brief & Principal's Project Requirements (PPR)",
+        termZh: "回應任務書與業主專案需求書",
+        prompt: "Return Brief 的核心功能是什麼？在 D&C 採購中它會轉變為什麼文件？",
+        defEn: "Prepared by the architect in response to the client brief, testing requirements against budget, site and statutory controls. In D&C procurement, it becomes the Principal's Project Requirements (PPR).",
+        defZh: "Return Brief 用來確認建築師已正確理解業主需求，並主動揭露需求與法規或預算之間的衝突。在 D&C 合約中，經簽核的 Return Brief 會成為具有法律約束力的 PPR 合約文件。",
+        examTip: "每個設計階段結束時，都應讓業主在 Return Brief 里程碑上簽字確認。"
+      },
+      {
+        id: "FC17",
+        category: "Procurement & Cost",
+        termEn: "Secondary Consultants vs Sub-consultants",
+        termZh: "業主直聘次顧問 vs 建築師分包顧問",
+        prompt: "兩種顧問聘任模式在法律責任與費用管理上有何重大差異？",
+        defEn: "Secondary consultants contract directly with the Client (lower contractual risk for architect). Sub-consultants contract with the Architect (architect is vicariously liable for their errors).",
+        defZh: "由業主直接簽約的顧問（Secondary Consultants），建築師僅負責設計協調，不承擔其違約賠償責任；若由建築師直接分包（Sub-consultants），建築師須對其失誤向業主負連帶責任，且須在設計費中加收協調管理費。",
+        examTip: "AACA 與 PI 保險公司強烈建議由業主直接聘任結構、機電等專業顧問（Secondary Consultants）。"
+      },
+      {
+        id: "FC18",
+        category: "Contract Administration",
+        termEn: "Dual Role of the Contract Administrator",
+        termZh: "合約管理員的雙重角色",
+        prompt: "建築師在執行標準施工合約（如 ABIC）管理時，何時代表業主？何時必須完全獨立？",
+        defEn: "1. Agent of the Principal when issuing instructions. 2. Independent, fair and impartial Certifier when assessing progress claims, variations, EOTs and Practical Completion.",
+        defZh: "發出業主指示（Instructions）時，建築師是業主的代理人；但進行估價、審核進度款（Progress Claims）、變更設計金額、展延工期（EOT）及簽發實質完工證書時，必須保持絕對獨立與公正，不得受業主施壓偏袒。",
+        examTip: "這是 APE 考試最常考的情境題！業主若要求建築師「故意扣住承包商應得的進度款」，建築師必須拒絕。"
+      },
+      {
+        id: "FC19",
+        category: "Contract Administration",
+        termEn: "Extension of Time (EOT) & Critical Path",
+        termZh: "展延工期與要徑分析",
+        prompt: "承包商申請展延工期（EOT）時，合約管理員批准的核心判斷標準是什麼？",
+        defEn: "The contractor must demonstrate that the qualifying cause of delay actually affects the Critical Path of the construction program, and submit the claim within contractual time limits.",
+        defZh: "並非工地發生任何延誤都能獲得 EOT。延誤事件必須屬於合約規定的可展延事由（如惡劣天氣、業主變更指令），且必須實質影響施工進度表的「要徑（Critical Path）」，同時在合約規定期限內提出申請。",
+        examTip: "若延誤是因建築師遲發圖紙造成（Preventative Act），即使承包商未按時申請，合約管理員有時仍須主動展延工期以避免「阻卻原則（Prevention Principle）」導致違約金失效。"
+      },
+      {
+        id: "FC20",
+        category: "Contract Administration",
+        termEn: "Practical Completion & Defects Liability Period (DLP)",
+        termZh: "實質完工與瑕疵保固期",
+        prompt: "建築物達到什麼標準才能簽發 Practical Completion？簽發後會觸發哪三件事？",
+        defEn: "Works are complete except for minor omissions/defects that do not prevent reasonably intended use. Triggers: 1. Handover to client; 2. Release of half retention; 3. Start of DLP & end of LDs.",
+        defZh: "實質完工是指工程已可正常安全使用，僅剩不影響使用的微小瑕疵。簽發 PC 證書後：1. 建築物移交業主（保險責任轉移）；2. 退還一半保留金（Retention）；3. 停止計算逾期違約金（Liquidated Damages）並起算瑕疵保固期（DLP）。",
+        examTip: "DLP 期滿且所有缺失整改完畢後，建築師才簽發最終證書（Final Certificate）並退還剩餘保留金。"
+      },
+      {
+        id: "FC21",
+        category: "Contract Administration",
+        termEn: "Substitutions (Like for Like)",
+        termZh: "施工階段材料替代審核",
+        prompt: "承包商因缺料要求更換指定品牌材料時，建築師審核的標準與界線為何？",
+        defEn: "Must be at minimum 'like for like' in properties, technical attributes, certifications, warranties and design intent. Defer to specialist consultants if outside architect's expertise.",
+        defZh: "替代品在物理性能、防火/聲學認證、保固年限與外觀效果上至少須達到「同等品（Like for Like）」水準，且須徵得業主同意（若有價差須調整合約金額）。涉及結構、消防或機電設備的替代，建築師絕不可越權批准，必須交由該領域顧問審核。",
+        examTip: "審核通過後，務必更新圖說或發出正式指令存檔。"
+      },
+      {
+        id: "FC22",
+        category: "Post Construction",
+        termEn: "Post Occupancy Evaluation (POE)",
+        termZh: "使用後評估",
+        prompt: "POE 通常在完工後何時進行？為何建議由獨立第三方執行？",
+        defEn: "Systematic evaluation of building performance against criteria, usually 6 to 12 months after occupation. Best undertaken independently to avoid designer/owner bias.",
+        defZh: "POE 在建築入駐使用後 6 至 12 個月進行，透過使用者調查與環境數據量測檢討建築表現。由獨立專家執行可確保評估客觀中立，且此項服務須預先納入 CAA 合約範圍中。",
+        examTip: "POE 不僅能評估建築效能，也能用來檢討採購模式本身的成效。"
+      }
+    ];
+
+    // =========================================================================
+    // 4. 15 題高仿真 AACA APE 情境模擬題 (Scenario-Based Quiz)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        id: "Q01",
+        topicCode: "Topic 2.2",
+        pcId: 5,
+        questionEn: "A long-standing developer client asks you to urgently start concept sketches for a new apartment project tomorrow so they can show investors next week, promising to 'sort out the fee agreement later'. Under state Architects Acts and the NSCA, what is your primary obligation?",
+        questionZh: "一位長期合作的開發商客戶要求你明天立即開始繪製新公寓項目的概念草圖以便下週向投資人展示，並承諾「晚點再補簽設計費合約」。根據各州建築師法與 NSCA，你的首要義務是什麼？",
+        options: [
+          "Start the sketches immediately to maintain good client relations, as you have worked together before.",
+          "Ensure a written Client Architect Agreement (CAA) setting out fees, scope and terms is agreed before commencing work.",
+          "Start work but withhold the CAD files until the client pays a 10% deposit.",
+          "Send a text message stating your hourly rate and begin sketching."
+        ],
+        correctIndex: 1,
+        expEn: "Under most Australian Architects Acts and PC 5, architects must agree their fee, scope of services, and terms and conditions in writing BEFORE commencing work on a commission.",
+        expZh: "根據澳洲多數州的《建築師法》及 PC 5，建築師在開始提供任何服務「之前」，必須與業主以書面形式議定服務範圍、費用及合約條款，否則可能構成違反專業行為準則。"
+      },
+      {
+        id: "Q02",
+        topicCode: "Topic 5.3",
+        pcId: 57,
+        questionEn: "While administering a standard lump sum building contract (e.g., ABIC), the contractor submits a valid progress claim for completed structural works. The client privately instructs you to reduce the certified amount by 30% because they are experiencing temporary cashflow issues. What should you do?",
+        questionZh: "在管理標準總價施工合約（如 ABIC）期間，承包商針對已完工的結構工程提交了有效的進度款申請。業主私下指示你將認證金額砍掉 30%，因為業主目前資金周轉困難。你該怎麼做？",
+        options: [
+          "Follow the client's instruction because you are paid by the client under the Client Architect Agreement.",
+          "Certify the true value of work completed fairly and impartially in accordance with the construction contract.",
+          "Delay issuing the progress certificate until the client resolves their cashflow issue.",
+          "Ask the contractor to resubmit a lower claim to keep the client happy."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 57, the Contract Administrator has a dual role. When assessing and certifying monetary progress claims, the architect acts as an independent certifier—NOT as the client's agent—and must act fairly and impartially under the contract.",
+        expZh: "依據 PC 57，合約管理員具有雙重身分：在評估與認證進度款、變更設計與工期展延時，建築師是「獨立公正的認證人」，而非業主代理人，必須嚴格依合約核實簽發。"
+      },
+      {
+        id: "Q03",
+        topicCode: "Topic 1.2",
+        pcId: 15,
+        questionEn: "A client approaches you to complete the construction documentation of a community centre originally designed by another architect who had a dispute with the client. Before accepting the commission, what must you verify regarding copyright and moral rights?",
+        questionZh: "一位業主找你接手完成一座社區中心的施工圖，該案原設計由另一位已與業主發生糾紛的建築師完成。在承接此委託前，關於版權與著作人格權你必須確認什麼？",
+        options: [
+          "Nothing, because the client paid the previous architect and automatically owns all copyright.",
+          "Verify whether the client has a valid licence/permission to use the original architect's copyright material, and respect the original creator's Moral Rights (attribution and integrity).",
+          "Redraw the floor plans using different line weights so copyright no longer applies.",
+          "Ask the client to sign an indemnity waiving the original architect's moral rights."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 15 and the Copyright Act 1968, paying for sketches does not automatically transfer copyright unless expressly assigned. Furthermore, Moral Rights (Right of Attribution and Right of Integrity) remain with the original architect and cannot be assigned or waived.",
+        expZh: "依據 PC 15 與《1968 版權法》，業主支付設計費不代表自動取得版權，除非合約另有轉讓條款；此外，原建築師的著作人格權（署名權與保護作品完整權）永久不可轉讓。接手前必須確認業主擁有合法版權授權。"
+      },
+      {
+        id: "Q04",
+        topicCode: "Topic 1.4",
+        pcId: 8,
+        questionEn: "You are initiating a public cultural project on Country where you have no prior relationships with the local Aboriginal community. According to the 2021 NSCA Explanatory Notes, what is an appropriate first step to initiate meaningful engagement?",
+        questionZh: "你正在一塊原住民傳統土地（Country）上啟動公共文化專案，但你與當地原住民社群並無既有聯繫。根據 2021 NSCA 釋義，啟動有意義參與的恰當第一步是什麼？",
+        options: [
+          "Design the building first and present finished 3D renders to the local council for feedback.",
+          "Engage a relational guide or cultural translator through a process of 'Vouching' to introduce you respectfully to community Knowledge Holders.",
+          "Appoint the most vocal local resident as the sole Traditional Custodian for the project.",
+          "Include dot-painting motifs on the facade to demonstrate respect for Country."
+        ],
+        correctIndex: 1,
+        expEn: "NSCA Explanatory Notes (p. 14 & PC 8) highlight 'Vouching'—working with cultural translators or relational guides integrated in the community to introduce the team appropriately to legitimate Knowledge Holders decided by the community.",
+        expZh: "NSCA 釋義指出，透過深耕社群的文化引薦人進行「Vouching」，能以符合文化禮儀的方式將建築團隊介紹給社群公認的知識持有者（Knowledge Holders），並由社群決定他們希望如何參與。"
+      },
+      {
+        id: "Q05",
+        topicCode: "Topic 1.5",
+        pcId: 10,
+        questionEn: "Under European Standard EN 15978 referenced in the 2021 NSCA, which lifecycle modules constitute 'Upfront Carbon' (initial embodied carbon) and why is it critical in architectural design?",
+        questionZh: "根據 2021 NSCA 引用的歐標 EN 15978，哪些生命週期模組構成「前期蘊含碳（Upfront Carbon）」，且為何它在建築設計中至關重要？",
+        options: [
+          "Modules B1–B7; because operational energy dominates the first 5 years.",
+          "Modules A1–A5 (raw material extraction, manufacturing, transport to site, and construction); because these emissions occur before occupation and cannot be reversed later.",
+          "Modules C1–C4; because demolition waste is the largest source of carbon.",
+          "Module D; because recycling credits offset all construction emissions."
+        ],
+        correctIndex: 1,
+        expEn: "Upfront carbon comprises Modules A1–A3 (Product stage) and A4–A5 (Construction process stage). Unlike operational carbon (B6) which can be reduced over time as the grid decarbonises, upfront carbon is locked in at practical completion.",
+        expZh: "前期蘊含碳包含產品階段（A1–A3）與施工階段（A4–A5）。不同於營運碳（B6）可隨未來電網綠化逐步降低，前期蘊含碳在建築完工當下就已永久排入大氣，因此早期選材與結構減碳至關重要。"
+      },
+      {
+        id: "Q06",
+        topicCode: "Topic 4.1",
+        pcId: 52,
+        questionEn: "Your client selects a Design and Construct (D&C) procurement method with Novation. Once the Novation Deed is executed at the end of Design Development, what happens to your contractual relationship?",
+        questionZh: "你的業主選擇了附帶更替（Novation）的 D&C 採購模式。在設計發展階段結束並簽署更替契約（Novation Deed）後，你的合約關係會發生什麼變化？",
+        options: [
+          "You continue to act as the independent Contract Administrator on behalf of the Principal.",
+          "Your consultancy agreement is transferred from the Principal to the D&C Contractor, who becomes your client for the documentation and construction phases.",
+          "You hold two simultaneous contracts: one with the Principal and one with the Contractor.",
+          "Your professional indemnity insurance automatically transfers to the Contractor."
+        ],
+        correctIndex: 1,
+        expEn: "Under Novation (PC 9 & PC 52), the architect's contract is novated (transferred) from the original Principal to the D&C Contractor. The Contractor becomes the architect's client and pays the remaining fees, and the architect can no longer act as an independent contract administrator.",
+        expZh: "在 Novation 模式下，建築師的委任合約會從原業主轉移給 D&C 總承包商。承包商成為建築師的新雇主並支付後續費用，建築師也因此不再擔任獨立的合約管理員。"
+      },
+      {
+        id: "Q07",
+        topicCode: "Topic 4.2",
+        pcId: 22,
+        questionEn: "During a selective tender process governed by AS 4120 (Code of Tendering), you discover that one of the invited tenderers is a construction company owned by your spouse's brother. What is your mandatory obligation?",
+        questionZh: "在依循《AS 4120 招標準則》進行的邀請招標過程中，你發現其中一家受邀投標商是你配偶的兄弟所擁有的營造公司。你的法定義務是什麼？",
+        options: [
+          "Remain silent and ensure you score all tenders strictly on price.",
+          "Immediately disclose the real or perceived conflict of interest in writing to your client and follow their instructions (including stepping back from tender evaluation if required).",
+          "Quietly remove that builder from the tender list without telling the client.",
+          "Ask the builder to submit a higher price so they do not win."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 22, state Architects Acts, and AS 4120, architects must act with honesty and integrity and immediately disclose any real OR perceived conflict of interest to the client.",
+        expZh: "依據 PC 22、各州建築師法與 AS 4120，建築師必須立即向業主書面揭露任何「實際或觀感上」的利益衝突，並依業主指示採取迴避等管理措施。"
+      },
+      {
+        id: "Q08",
+        topicCode: "Topic 5.2",
+        pcId: 56,
+        questionEn: "During construction, the builder requests a substitution for a specified proprietary fire-rated facade cladding due to supply delays, proposing an alternative product. What is the correct procedure?",
+        questionZh: "施工期間，承包商因供貨延誤要求將原指定的防火外牆覆層替換為另一款替代產品。正確的處理程序是什麼？",
+        options: [
+          "Approve it verbally on site to avoid delaying the construction program.",
+          "Assess whether it is at least 'like for like', defer technical compliance sign-off to the fire engineer/facade consultant, obtain client approval, and document any contract price adjustment.",
+          "Reject all substitutions automatically because specifications cannot be changed after tender.",
+          "Allow the builder to install it provided they give a 2-year verbal warranty."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 56, substitutions must be rigorously assessed to ensure they are at least 'like for like'. Crucially, architects must NOT approve building elements outside their technical expertise and must defer to specialist consultants (e.g., fire engineer).",
+        expZh: "依據 PC 56，材料替代必須嚴格審查是否至少達到「同等品（Like for Like）」標準；涉及防火、結構等超出建築師專業範圍的項目，必須轉交消防或外牆顧問審核，並徵得業主同意與正式記錄。"
+      },
+      {
+        id: "Q09",
+        topicCode: "Topic 3.4",
+        pcId: 1,
+        questionEn: "Your architectural practice completes a school project in 2026. In 2030, two years after you retire and close the practice, a latent waterproofing defect emerges and the client sues the practice. How does Professional Indemnity (PI) insurance respond?",
+        questionZh: "你的建築師事務所在 2026 年完成一所學校專案。2030 年（在你退休並關閉事務所兩年後），建築物出現隱蔽防水缺陷，業主起訴事務所。專業責任險（PI）如何運作？",
+        options: [
+          "The 2026 policy automatically covers the claim because the design was done in 2026.",
+          "Because PI insurance operates on a 'claims-made' basis, you will only be covered if you maintained continuous 'run-off' PI insurance cover up to 2030 when the claim is made.",
+          "Public Liability insurance covers latent design defects after retirement.",
+          "Architects are exempt from negligence claims once they cancel their registration."
+        ],
+        correctIndex: 1,
+        expEn: "PI insurance in Australia is 'claims-made', meaning coverage depends on having an active policy at the time the claim is notified, not when the work was performed. Run-off cover is essential after closing a practice.",
+        expZh: "澳洲的 PI 保險採用「索賠發生制（Claims-Made）」，理賠取決於「被起訴索賠當下」是否有有效保單，而非畫圖當年。因此關閉事務所或退休後仍需持續投保尾端保險（Run-off Cover）。"
+      },
+      {
+        id: "Q10",
+        topicCode: "Topic 2.4",
+        pcId: 16,
+        questionEn: "Under Australia's model Work Health and Safety (WHS) legislation, when does an architect's Safety in Design (SiD) obligation apply on a residential apartment project?",
+        questionZh: "根據澳洲示範《職業健康與安全法 (WHS Act)》，在住宅公寓專案中，建築師的「設計安全（Safety in Design）」義務適用於哪些範圍？",
+        options: [
+          "Only during the construction phase while builders are on site.",
+          "Only on commercial or industrial buildings, not residential projects.",
+          "Across the building lifecycle for any areas that constitute a workplace—including construction, window cleaning, roof plant maintenance, and waste collection.",
+          "Only if the client pays an additional fee for a WHS consultant."
+        ],
+        correctIndex: 2,
+        expEn: "NSCA Definitions (p. 26) specify that designers must design safe places of work, which explicitly includes parts of residential developments where maintenance, servicing, waste collection or delivery occurs.",
+        expZh: "NSCA 釋義明確指出，設計師有法定義務設計安全的工作場所，這包含住宅開發案中未來會進行維修保養、外牆清潔、設備檢修與垃圾清運的所有區域。"
+      },
+      {
+        id: "Q11",
+        topicCode: "Topic 5.3",
+        pcId: 57,
+        questionEn: "A contractor submits an Extension of Time (EOT) claim for 10 working days due to delayed delivery of joinery. Upon reviewing the construction program, you see that joinery installation has 15 days of float and does not affect the completion date. How should you assess the claim?",
+        questionZh: "承包商因細木作（Joinery）延遲交貨而申請 10 個工作天的工期展延（EOT）。你審查施工進度表後發現，細木作安裝有 15 天的浮時（Float），並不影響整體完工日期。你應如何評估此申請？",
+        options: [
+          "Grant 10 days EOT to be fair to the contractor.",
+          "Grant 5 days EOT as a compromise.",
+          "Reject the EOT claim because the delay does not impact the Critical Path of the construction program.",
+          "Refer the EOT claim to the Quantity Surveyor to decide."
+        ],
+        correctIndex: 2,
+        expEn: "Under PC 57, an EOT claim can only be granted if the delay affects the Critical Path of the construction program, delaying the date for Practical Completion.",
+        expZh: "依據 PC 57，承包商的展延工期申請必須證明該延誤實質影響了施工進度表的「要徑（Critical Path）」並推遲了實質完工日，否則不予批准。"
+      },
+      {
+        id: "Q12",
+        topicCode: "Topic 2.3",
+        pcId: 12,
+        questionEn: "When designing a multi-storey building to comply with the National Construction Code (NCC), what is the relationship between Performance Requirements, Deemed-to-Satisfy (DTS) provisions, and Performance Solutions?",
+        questionZh: "依據國家建築規範（NCC）設計多層建築時，性能要求（Performance Requirements）、視同符合條款（DTS）與性能化替代方案（Performance Solutions）之間的關係為何？",
+        options: [
+          "DTS provisions are mandatory and cannot be varied.",
+          "Compliance is achieved by satisfying the mandatory Performance Requirements—either by following DTS provisions, developing a Performance Solution, or a combination of both.",
+          "Performance Solutions only apply to heritage buildings.",
+          "Australian Standards override NCC Performance Requirements."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 12 and the NCC structure, the Performance Requirements are the mandatory legal benchmark. Designers can meet them via prescriptive DTS solutions, a verified Performance Solution, or a combination of both.",
+        expZh: "在 NCC 架構中，「Performance Requirements（性能要求）」才是強制性法定基準，設計師可以透過遵循「DTS 規定條款」、「性能化替代方案」或兩者結合來達成合規。"
+      },
+      {
+        id: "Q13",
+        topicCode: "Topic 4.3",
+        pcId: 21,
+        questionEn: "A residential client asks you at Concept Design stage how much the house will cost to build. You have recent cost data for similar houses in the area and decide to provide an 'Opinion of Probable Cost'. What must accompany this figure?",
+        questionZh: "一位住宅業主在概念設計階段詢問這棟房子造價多少。你手頭有該地區類似住宅的近期造價數據，決定提供一份「可能造價意見（Opinion of Probable Cost）」。這組數字必須附帶什麼內容？",
+        options: [
+          "A binding guarantee that the tender price will not exceed your figure by more than 5%.",
+          "Clear definitions (whether it is Cost of Works vs Total Project Cost, GST inclusion, contingency) and explicit caveats regarding market fluctuations and design evolution, plus confirmation with your PI insurer.",
+          "Only a single lump sum number with no notes so the client is not confused.",
+          "A verbal estimate only so there is no paper trail."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 21, any opinion of probable cost provided by an architect must clearly state what is included/excluded (GST, contingency, fees), include clear caveats on design evolution, and align with PI insurance requirements.",
+        expZh: "依據 PC 21，建築師若提供可能造價意見，必須明確界定範圍（是否含 GST、預備金、顧問費）、附上設計演變與市場波動的免責聲明（Caveats），並確認符合 PI 保險要求。"
+      },
+      {
+        id: "Q14",
+        topicCode: "Topic 3.1",
+        pcId: 2,
+        questionEn: "What is the fundamental distinction between Quality Assurance (QA) and Quality Control (QC) in an architectural practice's Quality Management System (QMS)?",
+        questionZh: "在建築師事務所的品質管理系統（QMS）中，品質保證（QA）與品質控制（QC）的根本區別是什麼？",
+        options: [
+          "QA is only for ISO 9001 certified firms; QC is for small practices.",
+          "QA focuses on preventing defects through structured processes and workflows; QC focuses on detecting and correcting defects in deliverables before issue.",
+          "QA is done by the builder on site; QC is done by the architect in the office.",
+          "They are identical terms used interchangeably in the NSCA."
+        ],
+        correctIndex: 1,
+        expEn: "NSCA Definitions (p. 25) state: 'Quality assurance focuses on preventing defects in the first instance, rather than the quality control aspect of detecting defects after the fact.'",
+        expZh: "NSCA 釋義明確指出：品質保證（QA）重在透過系統化流程與標準作業「事前預防錯誤發生」；品質控制（QC）則重在交付前「檢核並發現已產生的錯誤」。"
+      },
+      {
+        id: "Q15",
+        topicCode: "Topic 5.4",
+        pcId: 60,
+        questionEn: "Your client wants to evaluate whether a newly completed university building achieves its energy, comfort and spatial performance targets. When should a Post Occupancy Evaluation (POE) typically be conducted and by whom?",
+        questionZh: "你的業主希望評估剛完工的大學教學大樓是否達成其節能、舒適度與空間性能目標。使用後評估（POE）通常應在何時進行，且由誰執行最為恰當？",
+        options: [
+          "Immediately on the day of Practical Completion, conducted solely by the design architect.",
+          "6 to 12 months after occupation, ideally administered and analysed by an independent specialist to ensure objectivity.",
+          "5 years after completion, conducted by the building contractor.",
+          "Only if building defects are found during the Defects Liability Period."
+        ],
+        correctIndex: 1,
+        expEn: "Under PC 60 and NSCA Definitions (p. 22), POEs are typically undertaken 6 to 12 months after occupation using benchmarked surveys administered independently of the designer, owner or tenant.",
+        expZh: "依據 PC 60 與 NSCA 釋義，POE 通常在入駐使用後 6 至 12 個月進行，且最好由獨立於設計者、業主與租戶之外的第三方專家執行，以確保評估結果客觀公正。"
+      }
+    ];
+
+    // =========================================================================
+    // 5. 應用程式狀態管理與 localStorage 持久化引擎
+    // =========================================================================
+    const STORAGE_KEY = "aaca_ape_study_state_v1";
+
+    const DEFAULT_STATE = {
+      lastTab: "today",
+      lastPcId: 1,
+      lastTopicCode: "T1",
+      streak: 1,
+      lastActiveDate: new Date().toISOString().slice(0, 10),
+      // pcProgress: { [pcId]: { status: 'unlearned'|'review'|'mastered', nextReview: timestamp, intervalDays: number, count: number } }
+      pcProgress: {},
+      // fcProgress: { [fcId]: { status: 'unlearned'|'review'|'mastered', nextReview: timestamp, intervalDays: number } }
+      fcProgress: {},
+      // quizHistory: { answered: { [qId]: boolean }, wrongIds: string[] }
+      quizHistory: {
+        answered: {},
+        wrongIds: []
+      }
+    };
+
+    let appState = loadState();
+    let currentTopicSubView = "topic"; // 'topic' | 'pc'
+    let currentPcFilter = "all"; // 'all' | 'unlearned' | 'review' | 'mastered'
+    let activeModalPcId = 1;
+    let isRecallRevealed = false;
+
+    // 閃卡狀態
+    let fcMode = "due"; // 'due' | 'all'
+    let fcDeck = [...FLASHCARDS_DATA];
+    let fcIndex = 0;
+    let isFcFlipped = false;
+
+    // 測驗狀態
+    let quizMode = "all"; // 'all' | 'wrong'
+    let quizDeck = [...QUIZ_QUESTIONS];
+    let quizIndex = 0;
+    let quizSelectedOption = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          quizHistory: {
+            answered: parsed.quizHistory?.answered || {},
+            wrongIds: parsed.quizHistory?.wrongIds || []
+          }
+        };
+      } catch (e) {
+        console.error("Failed to load state:", e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        updateStreak();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        refreshAllViews();
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    function updateStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (appState.lastActiveDate === today) return;
+
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (appState.lastActiveDate === yesterday) {
+        appState.streak = (appState.streak || 1) + 1;
+      } else {
+        appState.streak = 1;
+      }
+      appState.lastActiveDate = today;
+    }
+
+    // =========================================================================
+    // 6. 分頁切換與斷點續學邏輯
+    // =========================================================================
+    function switchTab(tabName) {
+      clearGlobalSearch(false);
+      appState.lastTab = tabName;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-amber-600", "font-bold");
+        btn.classList.add("text-slate-500");
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.remove("text-slate-500");
+        activeNav.classList.add("text-amber-600", "font-bold");
+      }
+
+      if (tabName === "flashcards") {
+        buildFlashcardDeck();
+        renderFlashcard();
+      } else if (tabName === "quiz") {
+        buildQuizDeck();
+        renderQuiz();
+      } else if (tabName === "stats") {
+        renderStats();
+      } else if (tabName === "topics") {
+        renderTopicsView();
+      } else if (tabName === "today") {
+        renderTodayDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resumeLastStudy() {
+      const pcId = appState.lastPcId || 1;
+      openPcModal(pcId);
+    }
+
+    // =========================================================================
+    // 7. 今日複習儀表板渲染 (Today Dashboard)
+    // =========================================================================
+    function renderTodayDashboard() {
+      document.getElementById("header-streak").textContent = `${appState.streak || 1} 天`;
+
+      // 更新斷點續學卡片
+      const lastPc = NSCA_PCS.find(p => p.id === (appState.lastPcId || 1)) || NSCA_PCS[0];
+      document.getElementById("resume-title").textContent = `PC ${lastPc.id}：${lastPc.titleEn}`;
+      document.getElementById("resume-subtitle").textContent = `${lastPc.titleZh} • ${lastPc.unit}`;
+
+      // 計算整體準備度
+      const pcMasteredCount = NSCA_PCS.filter(p => appState.pcProgress[p.id]?.status === "mastered").length;
+      const pcReviewCount = NSCA_PCS.filter(p => appState.pcProgress[p.id]?.status === "review").length;
+      const fcMasteredCount = FLASHCARDS_DATA.filter(f => appState.fcProgress[f.id]?.status === "mastered").length;
+      const quizCorrectCount = Object.values(appState.quizHistory.answered).filter(v => v === true).length;
+
+      // 權重：PC 佔 60%，閃卡佔 20%，模擬考佔 20%
+      const pcScore = ((pcMasteredCount + pcReviewCount * 0.4) / 60) * 60;
+      const fcScore = (fcMasteredCount / FLASHCARDS_DATA.length) * 20;
+      const qScore = (quizCorrectCount / QUIZ_QUESTIONS.length) * 20;
+      const readiness = Math.min(100, Math.round(pcScore + fcScore + qScore));
+
+      document.getElementById("overall-readiness-pct").textContent = `${readiness}%`;
+      document.getElementById("overall-progress-bar").style.width = `${readiness}%`;
+      document.getElementById("pc-mastered-summary").textContent = `已掌握 ${pcMasteredCount} / 60 項 PC`;
+      document.getElementById("flashcard-mastered-summary").textContent = `術語閃卡 ${fcMasteredCount} / ${FLASHCARDS_DATA.length} 張`;
+
+      // 計算今日到期複習項目 (Spaced Repetition Queue)
+      const now = Date.now();
+      const duePcs = NSCA_PCS.filter(p => {
+        const prog = appState.pcProgress[p.id];
+        return prog && prog.nextReview && prog.nextReview <= now;
+      });
+      const dueFcs = FLASHCARDS_DATA.filter(f => {
+        const prog = appState.fcProgress[f.id];
+        return prog && prog.nextReview && prog.nextReview <= now;
+      });
+
+      const totalDue = duePcs.length + dueFcs.length;
+      document.getElementById("due-badge").textContent = `${totalDue} 項待複習`;
+
+      const dueContainer = document.getElementById("due-items-container");
+      dueContainer.innerHTML = "";
+
+      if (totalDue === 0) {
+        // 推薦下一個尚未學習的 PC
+        const nextUnlearned = NSCA_PCS.find(p => !appState.pcProgress[p.id] || appState.pcProgress[p.id].status === "unlearned");
+        dueContainer.innerHTML = `
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-emerald-800">🎉 目前到期複習已全數清空！</div>
+              <p class="text-xs text-emerald-700 mt-0.5">
+                ${nextUnlearned ? `建議推進新進度：<strong>PC ${nextUnlearned.id} (${nextUnlearned.titleZh})</strong>` : "恭喜！你已完成全部 60 項 PC 的首輪學習！"}
+              </p>
+            </div>
+            ${nextUnlearned ? `<button onclick="openPcModal(${nextUnlearned.id})" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 hover:bg-emerald-500">開始學習</button>` : ""}
+          </div>
+        `;
+      } else {
+        duePcs.slice(0, 4).forEach(pc => {
+          const isHard = appState.pcProgress[pc.id]?.intervalDays === 0;
+          dueContainer.innerHTML += `
+            <div onclick="openPcModal(${pc.id})" class="cursor-pointer bg-sand-50 hover:bg-amber-50/70 border border-sand-200 rounded-xl p-3 flex items-center justify-between gap-2 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${isHard ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'} shrink-0">
+                  PC ${pc.id}
+                </span>
+                <div class="truncate">
+                  <div class="text-xs font-bold text-slate-900 truncate">${pc.titleEn}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${pc.titleZh}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-amber-700 shrink-0">立即複習 →</span>
+            </div>
+          `;
+        });
+        if (dueFcs.length > 0) {
+          dueContainer.innerHTML += `
+            <div onclick="switchTab('flashcards')" class="cursor-pointer bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200 rounded-xl p-3 flex items-center justify-between gap-2 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-100 text-indigo-800">閃卡</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">有 ${dueFcs.length} 張專有名詞閃卡到期</div>
+                  <div class="text-[11px] text-slate-500">點擊進入翻牌記憶複習</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-indigo-700 shrink-0">去翻牌 →</span>
+            </div>
+          `;
+        }
+      }
+
+      // 渲染五大主題進度條
+      const topicsProgressEl = document.getElementById("home-topics-progress");
+      topicsProgressEl.innerHTML = "";
+      APE_TOPICS.forEach(topic => {
+        const uniquePcIds = [...new Set(topic.subtopics.flatMap(s => s.pcs))];
+        const masteredInTopic = uniquePcIds.filter(id => appState.pcProgress[id]?.status === "mastered").length;
+        const pct = Math.round((masteredInTopic / uniquePcIds.length) * 100);
+
+        topicsProgressEl.innerHTML += `
+          <div onclick="jumpToTopic('${topic.id}')" class="cursor-pointer group">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span class="font-bold text-slate-800 group-hover:text-amber-700 transition">${topic.code}：${topic.titleZh}</span>
+              <span class="text-slate-500 font-medium">${masteredInTopic}/${uniquePcIds.length} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-sand-100 rounded-full overflow-hidden">
+              <div class="h-full bg-slate-800 group-hover:bg-amber-500 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function jumpToTopic(topicId) {
+      appState.lastTopicCode = topicId;
+      currentTopicSubView = "topic";
+      switchTab("topics");
+    }
+
+    // =========================================================================
+    // 8. 五大主題地圖與 PC 1-60 視圖渲染
+    // =========================================================================
+    function setTopicSubView(mode) {
+      currentTopicSubView = mode;
+      const btnTopic = document.getElementById("subview-by-topic");
+      const btnPc = document.getElementById("subview-by-pc");
+      if (mode === "topic") {
+        btnTopic.className = "flex-1 py-2 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        btnPc.className = "flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        btnPc.className = "flex-1 py-2 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        btnTopic.className = "flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+      renderTopicsView();
+    }
+
+    function setPcFilter(filter) {
+      currentPcFilter = filter;
+      ["all", "unlearned", "review", "mastered"].forEach(f => {
+        const el = document.getElementById(`filter-pc-${f}`);
+        if (f === filter) {
+          el.classList.add("ring-2", "ring-amber-500");
+        } else {
+          el.classList.remove("ring-2", "ring-amber-500");
+        }
+      });
+      renderTopicsView();
+    }
+
+    function getPcStatus(pcId) {
+      return appState.pcProgress[pcId]?.status || "unlearned";
+    }
+
+    function getStatusBadgeHtml(status) {
+      if (status === "mastered") {
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">🟢 已掌握</span>`;
+      }
+      if (status === "review") {
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">🟡 需複習</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">未學習</span>`;
+    }
+
+    function renderTopicsView() {
+      const container = document.getElementById("topics-accordion-container");
+      container.innerHTML = "";
+
+      if (currentTopicSubView === "pc") {
+        // 依 PC 1 - 60 順序渲染
+        const filteredPcs = NSCA_PCS.filter(pc => {
+          if (currentPcFilter === "all") return true;
+          return getPcStatus(pc.id) === currentPcFilter;
+        });
+
+        if (filteredPcs.length === 0) {
+          container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-500 border border-sand-200">目前篩選條件下沒有符合的 Performance Criteria。</div>`;
+          return;
+        }
+
+        filteredPcs.forEach(pc => {
+          const status = getPcStatus(pc.id);
+          container.innerHTML += `
+            <div onclick="openPcModal(${pc.id})" class="cursor-pointer bg-white hover:border-amber-400 border border-sand-200 rounded-2xl p-4 shadow-2xs transition flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 font-extrabold text-xs">PC ${pc.id}</span>
+                  <span class="text-[11px] text-slate-400">${pc.unit}</span>
+                  ${getStatusBadgeHtml(status)}
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">${pc.titleEn}</h4>
+                <p class="text-xs text-slate-600">${pc.titleZh}</p>
+              </div>
+              <span class="text-slate-400 text-sm self-center">›</span>
+            </div>
+          `;
+        });
+        return;
+      }
+
+      // 依五大主題渲染
+      APE_TOPICS.forEach(topic => {
+        const isExpanded = appState.lastTopicCode === topic.id;
+        const uniquePcIds = [...new Set(topic.subtopics.flatMap(s => s.pcs))];
+        const masteredCount = uniquePcIds.filter(id => getPcStatus(id) === "mastered").length;
+
+        let subtopicsHtml = "";
+        topic.subtopics.forEach(sub => {
+          const visiblePcs = sub.pcs.filter(id => {
+            if (currentPcFilter === "all") return true;
+            return getPcStatus(id) === currentPcFilter;
+          });
+
+          if (currentPcFilter !== "all" && visiblePcs.length === 0) return;
+
+          const pcChips = visiblePcs.map(pcId => {
+            const pcObj = NSCA_PCS.find(p => p.id === pcId);
+            const st = getPcStatus(pcId);
+            let chipStyle = "bg-sand-50 border-sand-200 text-slate-800 hover:border-amber-400";
+            let dot = "⚪";
+            if (st === "mastered") {
+              chipStyle = "bg-emerald-50/80 border-emerald-200 text-emerald-900 hover:border-emerald-400";
+              dot = "🟢";
+            } else if (st === "review") {
+              chipStyle = "bg-amber-50 border-amber-300 text-amber-900 hover:border-amber-500";
+              dot = "🟡";
+            }
+            return `
+              <button onclick="openPcModal(${pcId})" class="text-left border rounded-xl p-2.5 transition ${chipStyle} flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold flex items-center gap-1.5">
+                    <span>${dot} PC ${pcId}</span>
+                    <span class="font-semibold truncate">${pcObj ? pcObj.titleZh : ""}</span>
+                  </div>
+                  <div class="text-[11px] opacity-80 truncate mt-0.5">${pcObj ? pcObj.titleEn : ""}</div>
+                </div>
+                <span class="text-xs opacity-60 shrink-0">學習 ›</span>
+              </button>
+            `;
+          }).join("");
+
+          subtopicsHtml += `
+            <div class="border-t border-sand-200 pt-3 mt-3 first:border-t-0 first:pt-0 first:mt-0">
+              <div class="flex items-baseline justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">${sub.code} ${sub.titleEn}</h4>
+              </div>
+              <p class="text-xs font-medium text-amber-800 mt-0.5">${sub.titleZh}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${sub.content}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">
+                ${pcChips}
+              </div>
+            </div>
+          `;
+        });
+
+        if (currentPcFilter !== "all" && !subtopicsHtml) return;
+
+        container.innerHTML += `
+          <div class="bg-white rounded-2xl border border-sand-200 shadow-xs overflow-hidden">
+            <button onclick="toggleTopicAccordion('${topic.id}')" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-sand-50/60 transition">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-400 text-[11px] font-bold">${topic.code}</span>
+                  <span class="text-xs font-semibold text-emerald-700">已掌握 ${masteredCount}/${uniquePcIds.length}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-1">${topic.titleZh}</h3>
+                <p class="text-xs text-slate-500">${topic.titleEn}</p>
+              </div>
+              <span class="text-slate-400 text-sm transition-transform ${isExpanded ? 'rotate-180' : ''}">▼</span>
+            </button>
+            <div class="${isExpanded ? 'block' : 'hidden'} px-4 pb-4 bg-white">
+              ${subtopicsHtml}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleTopicAccordion(topicId) {
+      appState.lastTopicCode = appState.lastTopicCode === topicId ? "" : topicId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderTopicsView();
+    }
+
+    // =========================================================================
+    // 9. PC 詳情彈窗與間隔重複排程 (Spaced Repetition)
+    // =========================================================================
+    function openPcModal(pcId) {
+      const pc = NSCA_PCS.find(p => p.id === pcId);
+      if (!pc) return;
+
+      activeModalPcId = pcId;
+      appState.lastPcId = pcId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+      document.getElementById("modal-pc-number").textContent = `PC ${pc.id}`;
+      document.getElementById("modal-pc-unit").textContent = pc.unit;
+      document.getElementById("modal-pc-title-en").textContent = pc.titleEn;
+      document.getElementById("modal-pc-title-zh").textContent = pc.titleZh;
+      document.getElementById("modal-pc-reg-criteria").textContent = pc.regCriteria;
+      document.getElementById("modal-pc-notes").textContent = pc.notesZh;
+      document.getElementById("modal-pc-example").textContent = pc.exampleZh;
+      document.getElementById("modal-pc-ape-topics").textContent = pc.apeTopics.map(t => `Topic ${t}`).join(" • ");
+
+      const status = getPcStatus(pcId);
+      const badge = document.getElementById("modal-pc-status-badge");
+      if (status === "mastered") {
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        badge.textContent = "🟢 已掌握";
+      } else if (status === "review") {
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        badge.textContent = "🟡 需複習";
+      } else {
+        badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
+        badge.textContent = "未學習";
+      }
+
+      // 預設開啟主動回憶遮罩
+      isRecallRevealed = false;
+      updateRecallMaskUI();
+
+      document.getElementById("pc-modal").classList.remove("hidden");
+    }
+
+    function closePcModal() {
+      document.getElementById("pc-modal").classList.add("hidden");
+      refreshAllViews();
+    }
+
+    function toggleActiveRecall() {
+      isRecallRevealed = !isRecallRevealed;
+      updateRecallMaskUI();
+    }
+
+    function updateRecallMaskUI() {
+      const content = document.getElementById("modal-recall-content");
+      const btn = document.getElementById("toggle-recall-btn");
+      if (isRecallRevealed) {
+        content.classList.remove("recall-blurred");
+        content.classList.add("recall-revealed");
+        btn.textContent = "🙈 隱藏解析（自我測驗）";
+      } else {
+        content.classList.remove("recall-revealed");
+        content.classList.add("recall-blurred");
+        btn.textContent = "👁️ 揭示解析與案例";
+      }
+    }
+
+    function rateCurrentPc(level) {
+      // level: 1 = 不熟 (10分鐘後), 2 = 模糊 (1天後), 3 = 掌握 (4天後或倍增)
+      const now = Date.now();
+      const prev = appState.pcProgress[activeModalPcId] || { intervalDays: 0, count: 0 };
+      let status = "review";
+      let nextReview = now;
+      let intervalDays = 0;
+
+      if (level === 1) {
+        status = "review";
+        intervalDays = 0;
+        nextReview = now + 10 * 60 * 1000; // 10 分鐘
+      } else if (level === 2) {
+        status = "review";
+        intervalDays = 1;
+        nextReview = now + 1 * 86400000; // 1 天
+      } else if (level === 3) {
+        status = "mastered";
+        intervalDays = prev.intervalDays >= 4 ? prev.intervalDays * 2 : 4;
+        nextReview = now + intervalDays * 86400000; // 4 天起跳
+      }
+
+      appState.pcProgress[activeModalPcId] = {
+        status,
+        nextReview,
+        intervalDays,
+        count: (prev.count || 0) + 1
+      };
+      saveState();
+
+      // 自動跳下一個 PC 方便連續學習
+      if (activeModalPcId < 60) {
+        openPcModal(activeModalPcId + 1);
+      } else {
+        closePcModal();
+      }
+    }
+
+    function navigatePcModal(delta) {
+      const nextId = activeModalPcId + delta;
+      if (nextId >= 1 && nextId <= 60) {
+        openPcModal(nextId);
+      }
+    }
+
+    // =========================================================================
+    // 10. 術語翻牌閃卡模組 (Flashcards)
+    // =========================================================================
+    function setFlashcardMode(mode) {
+      fcMode = mode;
+      const btnDue = document.getElementById("fc-mode-due");
+      const btnAll = document.getElementById("fc-mode-all");
+      if (mode === "due") {
+        btnDue.className = "px-3 py-1.5 rounded-lg font-semibold bg-amber-500 text-slate-900 transition";
+        btnAll.className = "px-3 py-1.5 rounded-lg font-medium bg-sand-100 text-slate-700 transition";
+      } else {
+        btnAll.className = "px-3 py-1.5 rounded-lg font-semibold bg-amber-500 text-slate-900 transition";
+        btnDue.className = "px-3 py-1.5 rounded-lg font-medium bg-sand-100 text-slate-700 transition";
+      }
+      buildFlashcardDeck();
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function buildFlashcardDeck() {
+      if (fcMode === "all") {
+        fcDeck = [...FLASHCARDS_DATA];
+        return;
+      }
+      const now = Date.now();
+      const dueOrNew = FLASHCARDS_DATA.filter(f => {
+        const p = appState.fcProgress[f.id];
+        return !p || !p.nextReview || p.nextReview <= now;
+      });
+      fcDeck = dueOrNew.length > 0 ? dueOrNew : [...FLASHCARDS_DATA];
+    }
+
+    function renderFlashcard() {
+      if (fcDeck.length === 0) fcDeck = [...FLASHCARDS_DATA];
+      if (fcIndex >= fcDeck.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = fcDeck.length - 1;
+
+      const card = fcDeck[fcIndex];
+      isFcFlipped = false;
+      document.getElementById("flashcard-inner").classList.remove("rotate-y-180");
+
+      document.getElementById("fc-counter").textContent = `第 ${fcIndex + 1} / ${fcDeck.length} 張 (${fcMode === 'due' ? '到期/未學優先' : '全部卡片'})`;
+      document.getElementById("fc-category-front").textContent = card.category;
+      document.getElementById("fc-term-en").textContent = card.termEn;
+      document.getElementById("fc-term-zh").textContent = card.termZh;
+      document.getElementById("fc-prompt").textContent = card.prompt;
+
+      document.getElementById("fc-term-back-title").textContent = `${card.termEn} • ${card.termZh}`;
+      document.getElementById("fc-def-en").textContent = card.defEn;
+      document.getElementById("fc-def-zh").textContent = card.defZh;
+      document.getElementById("fc-exam-tip").textContent = card.examTip;
+
+      const status = appState.fcProgress[card.id]?.status || "unlearned";
+      const tag = document.getElementById("fc-status-tag");
+      if (status === "mastered") {
+        tag.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+        tag.textContent = "🟢 已掌握";
+      } else if (status === "review") {
+        tag.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold";
+        tag.textContent = "🟡 需複習";
+      } else {
+        tag.className = "px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium";
+        tag.textContent = "未學習";
+      }
+    }
+
+    function flipFlashcard() {
+      isFcFlipped = !isFcFlipped;
+      const inner = document.getElementById("flashcard-inner");
+      if (isFcFlipped) {
+        inner.classList.add("rotate-y-180");
+      } else {
+        inner.classList.remove("rotate-y-180");
+      }
+    }
+
+    function rateFlashcard(level) {
+      const card = fcDeck[fcIndex];
+      const now = Date.now();
+      let status = "review";
+      let nextReview = now;
+      let intervalDays = 0;
+
+      if (level === 1) {
+        status = "review";
+        nextReview = now + 10 * 60 * 1000;
+      } else if (level === 2) {
+        status = "review";
+        intervalDays = 1;
+        nextReview = now + 86400000;
+      } else {
+        status = "mastered";
+        intervalDays = 4;
+        nextReview = now + 4 * 86400000;
+      }
+
+      appState.fcProgress[card.id] = { status, nextReview, intervalDays };
+      saveState();
+      nextFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 11. 情境模擬測驗模組 (Scenario Quiz & Wrong Book)
+    // =========================================================================
+    function startQuizMode(mode) {
+      quizMode = mode;
+      const btnAll = document.getElementById("quiz-mode-all");
+      const btnWrong = document.getElementById("quiz-mode-wrong");
+      if (mode === "all") {
+        btnAll.className = "px-3 py-1.5 rounded-lg font-semibold bg-slate-900 text-white transition";
+        btnWrong.className = "px-3 py-1.5 rounded-lg font-medium bg-rose-100 text-rose-800 transition";
+      } else {
+        btnWrong.className = "px-3 py-1.5 rounded-lg font-semibold bg-rose-600 text-white transition";
+        btnAll.className = "px-3 py-1.5 rounded-lg font-medium bg-sand-100 text-slate-700 transition";
+      }
+      buildQuizDeck();
+      quizIndex = 0;
+      renderQuiz();
+    }
+
+    function buildQuizDeck() {
+      document.getElementById("wrong-count-badge").textContent = appState.quizHistory.wrongIds.length;
+      if (quizMode === "wrong") {
+        const wrongs = QUIZ_QUESTIONS.filter(q => appState.quizHistory.wrongIds.includes(q.id));
+        quizDeck = wrongs;
+      } else {
+        quizDeck = [...QUIZ_QUESTIONS];
+      }
+    }
+
+    function renderQuiz() {
+      document.getElementById("wrong-count-badge").textContent = appState.quizHistory.wrongIds.length;
+      const cardArea = document.getElementById("quiz-card-area");
+
+      if (quizDeck.length === 0) {
+        cardArea.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="text-3xl">🏆</div>
+            <h3 class="text-base font-bold text-slate-900">錯題本目前是空的！</h3>
+            <p class="text-xs text-slate-500">你還沒有答錯的題目，或已將錯題全部訂正完成。</p>
+            <button onclick="startQuizMode('all')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">返回全部模擬題庫</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (quizIndex >= quizDeck.length) quizIndex = 0;
+      const q = quizDeck[quizIndex];
+      quizSelectedOption = null;
+
+      cardArea.innerHTML = `
+        <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+          <span class="text-xs font-bold text-slate-500">題目 ${quizIndex + 1} / ${quizDeck.length}</span>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            ${q.topicCode} • PC ${q.pcId}
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${q.questionEn}</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-sand-50 p-3 rounded-xl border border-sand-200">${q.questionZh}</p>
+        </div>
+
+        <div id="quiz-options-list" class="space-y-2.5">
+          ${q.options.map((opt, idx) => `
+            <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left p-3.5 rounded-2xl border border-sand-200 hover:border-amber-400 bg-white text-xs sm:text-sm text-slate-800 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-sand-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+              <span class="leading-relaxed">${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div id="quiz-explanation-box" class="hidden rounded-2xl p-4 border space-y-2 animate-fade-in">
+          <div id="quiz-result-banner" class="font-bold text-sm"></div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${q.expEn}</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${q.expZh}</p>
+          <div class="pt-2 flex items-center justify-between">
+            <button onclick="openPcModal(${q.pcId})" class="text-xs font-bold text-amber-700 underline">
+              查看對應 PC ${q.pcId} 條文 →
+            </button>
+            <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (quizSelectedOption !== null) return; // 防止重複點擊
+      quizSelectedOption = selectedIdx;
+      const q = quizDeck[quizIndex];
+      const isCorrect = selectedIdx === q.correctIndex;
+
+      // 更新按鈕樣式
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+          btn.className = "w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm text-emerald-950 font-semibold flex items-start gap-2.5";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "w-full text-left p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-xs sm:text-sm text-rose-950 flex items-start gap-2.5";
+        } else {
+          btn.className = "w-full text-left p-3.5 rounded-2xl border border-sand-200 bg-sand-50/50 opacity-60 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5";
+        }
+      });
+
+      // 顯示解析
+      const expBox = document.getElementById("quiz-explanation-box");
+      const banner = document.getElementById("quiz-result-banner");
+      expBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        expBox.className = "rounded-2xl p-4 border border-emerald-200 bg-emerald-50/70 space-y-2 animate-fade-in";
+        banner.className = "font-bold text-sm text-emerald-800";
+        banner.textContent = "✅ 回答正確！精準掌握考點";
+        appState.quizHistory.answered[q.id] = true;
+        appState.quizHistory.wrongIds = appState.quizHistory.wrongIds.filter(id => id !== q.id);
+      } else {
+        expBox.className = "rounded-2xl p-4 border border-rose-200 bg-rose-50/70 space-y-2 animate-fade-in";
+        banner.className = "font-bold text-sm text-rose-800";
+        banner.textContent = `❌ 回答錯誤（正確答案為 ${String.fromCharCode(65 + q.correctIndex)}）• 已自動加入錯題本`;
+        appState.quizHistory.answered[q.id] = false;
+        if (!appState.quizHistory.wrongIds.includes(q.id)) {
+          appState.quizHistory.wrongIds.push(q.id);
+        }
+      }
+      saveState();
+    }
+
+    function nextQuizQuestion() {
+      quizIndex = (quizIndex + 1) % quizDeck.length;
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 12. 學習統計與 PC 1-60 熱力圖渲染
+    // =========================================================================
+    function renderStats() {
+      const pcMastered = NSCA_PCS.filter(p => getPcStatus(p.id) === "mastered").length;
+      const pcReview = NSCA_PCS.filter(p => getPcStatus(p.id) === "review").length;
+      const fcMastered = FLASHCARDS_DATA.filter(f => appState.fcProgress[f.id]?.status === "mastered").length;
+
+      const answeredVals = Object.values(appState.quizHistory.answered);
+      const accuracy = answeredVals.length > 0
+        ? Math.round((answeredVals.filter(v => v === true).length / answeredVals.length) * 100)
+        : 0;
+
+      document.getElementById("stat-pc-mastered").textContent = pcMastered;
+      document.getElementById("stat-pc-review").textContent = pcReview;
+      document.getElementById("stat-fc-mastered").textContent = fcMastered;
+      document.getElementById("stat-quiz-accuracy").textContent = `${accuracy}%`;
+
+      const grid = document.getElementById("pc-heatmap-grid");
+      grid.innerHTML = "";
+      NSCA_PCS.forEach(pc => {
+        const st = getPcStatus(pc.id);
+        let bg = "bg-sand-100 text-slate-600 border-sand-200 hover:border-slate-400";
+        if (st === "mastered") bg = "bg-emerald-500 text-white border-emerald-600 font-bold";
+        else if (st === "review") bg = "bg-amber-400 text-slate-900 border-amber-500 font-bold";
+
+        grid.innerHTML += `
+          <button onclick="openPcModal(${pc.id})" class="aspect-square rounded-lg border text-[11px] flex items-center justify-center transition hover:scale-105 ${bg}" title="PC ${pc.id}: ${pc.titleZh}">
+            ${pc.id}
+          </button>
+        `;
+      });
+    }
+
+    // =========================================================================
+    // 13. 全域即時搜尋
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const clearBtn = document.getElementById("clear-search-btn");
+      const panel = document.getElementById("search-results-panel");
+      const main = document.getElementById("main-content");
+
+      if (!q) {
+        clearBtn.classList.add("hidden");
+        panel.classList.add("hidden");
+        main.classList.remove("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      panel.classList.remove("hidden");
+      main.classList.add("hidden");
+
+      const matchedPcs = NSCA_PCS.filter(pc =>
+        `pc${pc.id}`.includes(q.replace(/\s+/g, "")) ||
+        `pc ${pc.id}`.includes(q) ||
+        pc.titleEn.toLowerCase().includes(q) ||
+        pc.titleZh.toLowerCase().includes(q) ||
+        pc.notesZh.toLowerCase().includes(q) ||
+        pc.regCriteria.toLowerCase().includes(q)
+      );
+
+      const matchedFcs = FLASHCARDS_DATA.filter(fc =>
+        fc.termEn.toLowerCase().includes(q) ||
+        fc.termZh.toLowerCase().includes(q) ||
+        fc.defZh.toLowerCase().includes(q) ||
+        fc.defEn.toLowerCase().includes(q)
+      );
+
+      document.getElementById("search-count").textContent = matchedPcs.length + matchedFcs.length;
+      const listEl = document.getElementById("search-results-list");
+      listEl.innerHTML = "";
+
+      if (matchedPcs.length === 0 && matchedFcs.length === 0) {
+        listEl.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-500 border border-sand-200">找不到與「${query}」相關的條文或術語。</div>`;
+        return;
+      }
+
+      matchedPcs.forEach(pc => {
+        listEl.innerHTML += `
+          <div onclick="openPcModal(${pc.id})" class="cursor-pointer bg-white hover:border-amber-400 border border-sand-200 rounded-2xl p-4 shadow-2xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-400 text-xs font-bold">PC ${pc.id}</span>
+              ${getStatusBadgeHtml(getPcStatus(pc.id))}
+            </div>
+            <div class="text-sm font-bold text-slate-900">${pc.titleEn}</div>
+            <div class="text-xs font-semibold text-amber-800">${pc.titleZh}</div>
+            <p class="text-xs text-slate-600 line-clamp-2">${pc.notesZh}</p>
+          </div>
+        `;
+      });
+
+      matchedFcs.forEach(fc => {
+        listEl.innerHTML += `
+          <div onclick="jumpToFlashcard('${fc.id}')" class="cursor-pointer bg-indigo-50/50 hover:border-indigo-400 border border-indigo-200 rounded-2xl p-4 space-y-1">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold">術語閃卡 • ${fc.category}</span>
+            <div class="text-sm font-bold text-slate-900">${fc.termEn}（${fc.termZh}）</div>
+            <p class="text-xs text-slate-700">${fc.defZh}</p>
+          </div>
+        `;
+      });
+    }
+
+    function clearGlobalSearch(restoreTab = true) {
+      document.getElementById("global-search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      document.getElementById("search-results-panel").classList.add("hidden");
+      document.getElementById("main-content").classList.remove("hidden");
+    }
+
+    function jumpToFlashcard(fcId) {
+      clearGlobalSearch(false);
+      fcMode = "all";
+      buildFlashcardDeck();
+      const idx = fcDeck.findIndex(f => f.id === fcId);
+      fcIndex = idx >= 0 ? idx : 0;
+      switchTab("flashcards");
+    }
+
+    // =========================================================================
+    // 14. 備份匯出與匯入 (JSON Sync)
+    // =========================================================================
+    function openBackupModal() {
+      document.getElementById("backup-toast").classList.add("hidden");
+      document.getElementById("backup-json-box").value = JSON.stringify(appState);
+      document.getElementById("backup-modal").classList.remove("hidden");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backup-modal").classList.add("hidden");
+    }
+
+    function showBackupToast(msg, isError = false) {
+      const toast = document.getElementById("backup-toast");
+      toast.textContent = msg;
+      toast.className = isError
+        ? "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"
+        : "text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl";
+      toast.classList.remove("hidden");
+    }
+
+    function exportProgressCode() {
+      const box = document.getElementById("backup-json-box");
+      box.value = JSON.stringify(appState);
+      box.select();
+      try {
+        document.execCommand("copy");
+        showBackupToast("✅ 學習進度代碼已複製到剪貼簿！可貼到另一台裝置還原。");
+      } catch (e) {
+        showBackupToast("⚠️ 請手動全選上方文字框並複製。", true);
+      }
+    }
+
+    function importProgressCode() {
+      const raw = document.getElementById("backup-json-box").value.trim();
+      if (!raw) {
+        showBackupToast("⚠️ 請先在上方貼上備份 JSON 代碼。", true);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.pcProgress) {
+          throw new Error("Invalid format");
+        }
+        appState = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed
+        };
+        saveState();
+        showBackupToast("✅ 學習進度已成功還原並同步！");
+      } catch (e) {
+        showBackupToast("❌ 備份碼格式不正確，請確認完整貼上。", true);
+      }
+    }
+
+    let resetConfirmStep = false;
+    function confirmResetProgress() {
+      const btn = document.getElementById("reset-progress-btn");
+      if (!resetConfirmStep) {
+        resetConfirmStep = true;
+        btn.textContent = "確定清除全部進度？再點一次確認";
+        setTimeout(() => {
+          resetConfirmStep = false;
+          btn.textContent = "重設全部進度";
+        }, 4000);
+        return;
+      }
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      resetConfirmStep = false;
+      btn.textContent = "重設全部進度";
+      showBackupToast("🗑️ 所有學習進度已重設。");
+    }
+
+    // =========================================================================
+    // 15. 全域刷新與初始化
+    // =========================================================================
+    function refreshAllViews() {
+      renderTodayDashboard();
+      renderTopicsView();
+      renderStats();
+      document.getElementById("wrong-count-badge").textContent = appState.quizHistory.wrongIds.length;
+    }
+
+    window.onload = function () {
+      updateStreak();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      refreshAllViews();
+      // 自動恢復上次停留的分頁
+      const startTab = appState.lastTab || "today";
+      switchTab(startTab);
+    };
+  </script>
+</body>
+</html>
